@@ -1,0 +1,510 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>brbDesign</class>
+ <widget class="QWidget" name="brbDesign">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>225</width>
+    <height>550</height>
+   </rect>
+  </property>
+  <property name="sizePolicy">
+   <sizepolicy hsizetype="Fixed" vsizetype="Preferred">
+    <horstretch>0</horstretch>
+    <verstretch>0</verstretch>
+   </sizepolicy>
+  </property>
+  <property name="minimumSize">
+   <size>
+    <width>225</width>
+    <height>550</height>
+   </size>
+  </property>
+  <property name="maximumSize">
+   <size>
+    <width>225</width>
+    <height>550</height>
+   </size>
+  </property>
+  <property name="windowTitle">
+   <string>BRB设计(仅产品)</string>
+  </property>
+  <property name="inputMethodHints">
+   <set>Qt::ImhNone</set>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <item>
+    <layout class="QGridLayout" name="gridLayout">
+     <item row="9" column="1">
+      <widget class="QComboBox" name="joint_material_cb">
+       <property name="layoutDirection">
+        <enum>Qt::LeftToRight</enum>
+       </property>
+       <property name="currentIndex">
+        <number>0</number>
+       </property>
+       <property name="maxCount">
+        <number>2147483647</number>
+       </property>
+       <item>
+        <property name="text">
+         <string>Q345</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>Q235</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>LY225</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>LY160</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>LY100</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+     <item row="9" column="0">
+      <widget class="QLabel" name="label_7">
+       <property name="text">
+        <string>接头材料：</string>
+       </property>
+      </widget>
+     </item>
+     <item row="14" column="0">
+      <widget class="QPushButton" name="t_sel_pb">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Minimum" vsizetype="Preferred">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="text">
+        <string>板厚选择</string>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="0">
+      <widget class="QLabel" name="label_2">
+       <property name="text">
+        <string>设计长度(mm)：</string>
+       </property>
+      </widget>
+     </item>
+     <item row="12" column="1">
+      <widget class="QComboBox" name="core_material_cb">
+       <property name="currentIndex">
+        <number>1</number>
+       </property>
+       <item>
+        <property name="text">
+         <string>Q345</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>Q235</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>LY225</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>LY160</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>LY100</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+     <item row="19" column="1">
+      <widget class="QPushButton" name="calculate_pb">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Minimum" vsizetype="Preferred">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="text">
+        <string>应用</string>
+       </property>
+      </widget>
+     </item>
+     <item row="7" column="0">
+      <widget class="QLabel" name="label_11">
+       <property name="text">
+        <string>封头板厚度(mm)：</string>
+       </property>
+      </widget>
+     </item>
+     <item row="11" column="0">
+      <widget class="QLabel" name="label_12">
+       <property name="text">
+        <string>连接形式：</string>
+       </property>
+      </widget>
+     </item>
+     <item row="6" column="1">
+      <widget class="QLineEdit" name="strength_factor_le">
+       <property name="text">
+        <string>1.2</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+      </widget>
+     </item>
+     <item row="13" column="0">
+      <widget class="QLabel" name="label_14">
+       <property name="text">
+        <string>芯板形式：</string>
+       </property>
+      </widget>
+     </item>
+     <item row="13" column="1">
+      <widget class="QComboBox" name="core_form_cb">
+       <property name="currentIndex">
+        <number>0</number>
+       </property>
+       <property name="maxCount">
+        <number>2147483647</number>
+       </property>
+       <item>
+        <property name="text">
+         <string>十字</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>一字</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>工字</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+     <item row="12" column="0">
+      <widget class="QLabel" name="label_8">
+       <property name="text">
+        <string>芯板材料：</string>
+       </property>
+      </widget>
+     </item>
+     <item row="6" column="0">
+      <widget class="QLabel" name="label_6">
+       <property name="text">
+        <string>接头强度系数：</string>
+       </property>
+      </widget>
+     </item>
+     <item row="17" column="0">
+      <widget class="QLabel" name="label_10">
+       <property name="text">
+        <string>套筒厚度选择列表：</string>
+       </property>
+      </widget>
+     </item>
+     <item row="7" column="1">
+      <widget class="QLineEdit" name="th_le">
+       <property name="layoutDirection">
+        <enum>Qt::LeftToRight</enum>
+       </property>
+       <property name="text">
+        <string>8</string>
+       </property>
+       <property name="frame">
+        <bool>true</bool>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+      </widget>
+     </item>
+     <item row="18" column="0" colspan="2">
+      <widget class="QLineEdit" name="tst_le"/>
+     </item>
+     <item row="8" column="1">
+      <widget class="QComboBox" name="brb_type_cb">
+       <item>
+        <property name="text">
+         <string>耗能型</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>承载型</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+     <item row="8" column="0">
+      <widget class="QLabel" name="label_16">
+       <property name="text">
+        <string>BRB类型：</string>
+       </property>
+      </widget>
+     </item>
+     <item row="15" column="0">
+      <widget class="QLabel" name="label_9">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="text">
+        <string>芯板厚度选择列表：</string>
+       </property>
+      </widget>
+     </item>
+     <item row="11" column="1">
+      <widget class="QComboBox" name="connect_form_cb">
+       <property name="currentIndex">
+        <number>0</number>
+       </property>
+       <item>
+        <property name="text">
+         <string>焊接</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>销轴</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>螺栓</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+     <item row="10" column="1">
+      <widget class="QComboBox" name="joint_form_cb">
+       <property name="currentIndex">
+        <number>0</number>
+       </property>
+       <item>
+        <property name="text">
+         <string>十字</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>工字</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+     <item row="5" column="1">
+      <widget class="QLineEdit" name="dlim_le">
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+      </widget>
+     </item>
+     <item row="5" column="0">
+      <widget class="QLabel" name="label_5">
+       <property name="text">
+        <string>外观限高(mm)：</string>
+       </property>
+      </widget>
+     </item>
+     <item row="4" column="0">
+      <widget class="QLabel" name="label_4">
+       <property name="text">
+        <string>外观限宽(mm)：</string>
+       </property>
+      </widget>
+     </item>
+     <item row="2" column="1">
+      <widget class="QLineEdit" name="lenth_le">
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="1">
+      <widget class="QLineEdit" name="nby_le">
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="0">
+      <widget class="QLabel" name="label">
+       <property name="text">
+        <string>BRB编号：</string>
+       </property>
+      </widget>
+     </item>
+     <item row="0" column="1">
+      <widget class="QLineEdit" name="num_le">
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+      </widget>
+     </item>
+     <item row="4" column="1">
+      <widget class="QLineEdit" name="wlim_le">
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
+       </property>
+      </widget>
+     </item>
+     <item row="1" column="0">
+      <widget class="QLabel" name="label_3">
+       <property name="text">
+        <string>屈服承载力(kN)：</string>
+       </property>
+      </widget>
+     </item>
+     <item row="3" column="0">
+      <widget class="QLabel" name="label_15">
+       <property name="text">
+        <string>外观形状：</string>
+       </property>
+      </widget>
+     </item>
+     <item row="3" column="1">
+      <widget class="QComboBox" name="outlook_cb">
+       <property name="currentIndex">
+        <number>0</number>
+       </property>
+       <property name="maxCount">
+        <number>2147483647</number>
+       </property>
+       <item>
+        <property name="text">
+         <string>矩形</string>
+        </property>
+       </item>
+       <item>
+        <property name="text">
+         <string>圆形</string>
+        </property>
+       </item>
+      </widget>
+     </item>
+     <item row="10" column="0">
+      <widget class="QLabel" name="label_13">
+       <property name="text">
+        <string>接头形式：</string>
+       </property>
+      </widget>
+     </item>
+     <item row="16" column="0" colspan="2">
+      <widget class="QLineEdit" name="tc_le"/>
+     </item>
+     <item row="20" column="1">
+      <widget class="QPushButton" name="calculate_pb_2">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Minimum" vsizetype="Preferred">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="text">
+        <string>关闭</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <tabstops>
+  <tabstop>num_le</tabstop>
+  <tabstop>nby_le</tabstop>
+  <tabstop>lenth_le</tabstop>
+  <tabstop>outlook_cb</tabstop>
+  <tabstop>wlim_le</tabstop>
+  <tabstop>dlim_le</tabstop>
+  <tabstop>strength_factor_le</tabstop>
+  <tabstop>th_le</tabstop>
+  <tabstop>brb_type_cb</tabstop>
+  <tabstop>joint_material_cb</tabstop>
+  <tabstop>joint_form_cb</tabstop>
+  <tabstop>connect_form_cb</tabstop>
+  <tabstop>core_material_cb</tabstop>
+  <tabstop>core_form_cb</tabstop>
+  <tabstop>tc_le</tabstop>
+  <tabstop>tst_le</tabstop>
+  <tabstop>calculate_pb</tabstop>
+ </tabstops>
+ <resources/>
+ <connections>
+  <connection>
+   <sender>t_sel_pb</sender>
+   <signal>clicked()</signal>
+   <receiver>brbDesign</receiver>
+   <slot>thickness_sel_show()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>78</x>
+     <y>395</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>26</x>
+     <y>418</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>calculate_pb</sender>
+   <signal>clicked()</signal>
+   <receiver>brbDesign</receiver>
+   <slot>apply()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>214</x>
+     <y>511</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>224</x>
+     <y>350</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>calculate_pb_2</sender>
+   <signal>clicked()</signal>
+   <receiver>brbDesign</receiver>
+   <slot>close()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>151</x>
+     <y>528</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>85</x>
+     <y>542</y>
+    </hint>
+   </hints>
+  </connection>
+ </connections>
+ <slots>
+  <slot>thickness_sel_show()</slot>
+  <slot>apply()</slot>
+ </slots>
+</ui>
