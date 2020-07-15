@@ -14,6 +14,7 @@ class Main(QWidget):
         self.main_window = MainWindow()
         # 绑定登录界面中登录按钮点击信号与主业务中登录的槽
         self.logUI.loginPb_signal.connect(self.main_window_show)
+        self.logUI.loginPb_signal.connect(self.main_window.get_loginInfo)
 
     def main_window_show(self):
         if self.logUI.loginPb_signal:

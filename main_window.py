@@ -10,6 +10,7 @@ from PyQt5.QtSql import QSqlDatabase, QSqlTableModel, QSqlQuery
 from new_proj import NewProject
 from brb_design_only import BRBDesignOnly
 from calculation import Calculation
+from open_proj import OpenProject
 
 
 class MainWindow(QMainWindow):
@@ -19,6 +20,7 @@ class MainWindow(QMainWindow):
         self.setupUi(self)
         self.retranslateUi(self)
         self.np = NewProject()
+        self.open = OpenProject()
         self.brb_design_only = BRBDesignOnly()
         self.cal = Calculation()
         # 设置新建项目对话框模态
@@ -27,16 +29,15 @@ class MainWindow(QMainWindow):
         self.np.signal.connect(self.new_tree_root)
         self.np.signal.connect(self.brb_design_only.new_database)
         self.np.signal.connect(self.cal.project_directory)
-        # 新建brb对话框apply按钮点击连接相应槽函数
-        self.brb_design_only.new_brb_signal.connect(self.new_tree_item)
+        # 新建brb对话框apply按钮点击信号连接相应槽函数
+        self.brb_design_only.new_brb_signal.connect(self.showBRBOnlyInput)
+        # 打开项目对话框确定按钮点击信号连接相应槽函数
+        self.open.open_signal.connect(self.openProject)
 
         # 绑定主界面中菜单点击信号与对应的槽函数
         self.menu_file.triggered[QAction].connect(self.file_action_trigger)
         self.menu_design.triggered[QAction].connect(self.design_action_trigger)
         self.menu_calculation.triggered[QAction].connect(self.calculation_action_trigger)
-
-
-
 
     def setupUi(self, mainWindow):
         self.menubar = mainWindow.menuBar()
@@ -104,6 +105,15 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage("准备就绪")
         # 创建左侧菜单
         self.dock_left = QDockWidget("树形菜单",self)
+        # 创建树控件
+        self.tree = QTreeWidget()
+        # 为树控件指定列数
+        self.tree.setColumnCount(1)
+        # 为树控件指点列标签
+        self.tree.setHeaderLabel('项目列表')
+        # 将树控件加入树形菜单
+        self.dock_left.setWidget(self.tree)
+
         # 创建底部菜单
         self.dock_bottom = QDockWidget("信息窗口",self)
         # 设置浮动菜单宽度
@@ -115,6 +125,22 @@ class MainWindow(QMainWindow):
         #设置中心控件
         self.tab = QTabWidget()
         self.setCentralWidget(self.tab)
+
+        self.splitter = QSplitter(Qt.Vertical)
+        group_input = QGroupBox("输入信息",self.splitter)
+        group_output = QGroupBox("输出结果",self.splitter)
+
+        self.table_view_input = QTableView()
+        self.table_view_output = QTableView()
+
+        qvbox_input = QVBoxLayout()
+        qvbox_output = QVBoxLayout()
+
+        qvbox_input.addWidget(self.table_view_input)
+        qvbox_output.addWidget(self.table_view_output)
+
+        group_input.setLayout(qvbox_input)
+        group_output.setLayout(qvbox_output)
 
         # 设置底部菜单
         self.addDockWidget(Qt.BottomDockWidgetArea, self.dock_bottom)
@@ -149,6 +175,9 @@ class MainWindow(QMainWindow):
 
         elif action.text() == "打开项目":
             print("弹出打开项目对话框")
+            # 弹出打开项目对话框
+            self.open.show()
+
         else:
             self.close()
         # 设置菜单可用状态，当未成功创建或打开项目前，设计、计算书、报价、制图等功能才能不可用
@@ -162,6 +191,7 @@ class MainWindow(QMainWindow):
         """设计菜单的点击窗口"""
         if action.text() == "BRB(仅产品)":
             self.brb_design_only.show()
+
         elif action.text() == "BRB(带节点)":
             print("打开BRB带节点设计对话框")
 
@@ -169,47 +199,34 @@ class MainWindow(QMainWindow):
         """计算菜单的点击窗口"""
         if action.text() == "计算全部":
             self.cal.calculation_brb_all()
+            self.showBRBOnlyOutput()
+
         elif action.text() == "计算选定项":
             pass
         else:
             pass
+
+    def get_loginInfo(self, account, password, group):
+        self.account = account
 
     def new_tree_root(self, name, path):
         """新建对话框确定按钮点击事件"""
         # 获取项目名称和路径
         self.name = name
         self.path = path
-        # 创建树控件
-        self.tree = QTreeWidget()
-        # 为树控件指定列数
-        self.tree.setColumnCount(1)
-        # 为树控件指点列标签
-        self.tree.setHeaderLabel('项目列表')
+        # # 创建树控件
+        # self.tree = QTreeWidget()
+        # # 为树控件指定列数
+        # self.tree.setColumnCount(1)
+        # # 为树控件指点列标签
+        # self.tree.setHeaderLabel('项目列表')
         self.root = QTreeWidgetItem(self.tree)
         self.root.setText(0, self.name)
-
-        # 将树控件加入树形菜单
-        self.dock_left.setWidget(self.tree)
-
-        splitter = QSplitter(Qt.Vertical)
-
-        group_input = QGroupBox("输入信息",splitter)
-        group_output = QGroupBox("输出结果",splitter)
-
-        self.table_view_input = QTableView()
-        self.table_view_output = QTableView()
-
-        qvbox_input = QVBoxLayout()
-        qvbox_output = QVBoxLayout()
-
-        qvbox_input.addWidget(self.table_view_input)
-        qvbox_output.addWidget(self.table_view_output)
-
-        group_input.setLayout(qvbox_input)
-        group_output.setLayout(qvbox_output)
-
+        #
+        # # 将树控件加入树形菜单
+        # self.dock_left.setWidget(self.tree)
         # 添加Tab控件
-        self.tab.addTab(splitter,self.name)
+        self.tab.addTab(self.splitter,self.name)
 
         # 连接减震工程数据库
         conn = pymysql.connect(
@@ -222,10 +239,15 @@ class MainWindow(QMainWindow):
         )
         cur = conn.cursor()
 
-        sql = "insert into project_list (项目名称,文件路径,创建人,创建时间) values (%s,%s,%s,%s)"
+        sql_01 = "insert into project_list (项目名称,文件路径,创建人,创建时间) values (%s,%s,%s,%s)"
+
+        sql_02 = "alter table project_list drop `序号`"
+        sql_03 = "alter table project_list add `序号` bigint primary key not null auto_increment first"
         # 将项目创建人写入数据库
         try:
-            cur.execute(sql, (self.name, self.path, self.account, self.dat))
+            cur.execute(sql_01, (self.name, self.path, self.account, self.dat))
+            cur.execute(sql_02)
+            cur.execute(sql_03)
             conn.commit()
         except Exception as e:
             print(e)
@@ -233,14 +255,30 @@ class MainWindow(QMainWindow):
             cur.close()
             conn.close()
 
-    def new_tree_item(self, brbnum, dir):
+    def showBRBOnlyInput(self, dir):
         """将新建BRB（仅产品）显示到树形菜单，并显示到表格视图中"""
-        child = QTreeWidgetItem(self.root)
-        child.setText(0,brbnum)
-        # 展开所有节点
-        self.tree.expandAll()
+        child_count = self.root.childCount()
+        print(child_count)
+        if child_count != 0:
+            for i in range(child_count):
+                item = self.root.child(0)
+                self.root.removeChild(item)
+
         # 获取数据路径
         self.dir = dir
+        sql = "select BRB编号 from input"
+        conn = sqlite3.connect(self.dir)
+        cur = conn.cursor()
+        cur.execute(sql)
+        brb_num_list = cur.fetchall()
+        for brb_num in brb_num_list:
+
+            child = QTreeWidgetItem(self.root)
+            child.setText(0, brb_num[0])
+
+        # 展开所有节点
+        self.tree.expandAll()
+
         db = QSqlDatabase.addDatabase("QSQLITE")
         db.setDatabaseName(self.dir)
         model = QSqlTableModel()
@@ -268,6 +306,54 @@ class MainWindow(QMainWindow):
         # self.table_view_input.setSizePolicy(QSizePolicy.Expanding)
         self.menu_calculation.setEnabled(True)
 
+    def showBRBOnlyOutput(self):
+        # 获取数据路径
+        db = QSqlDatabase.addDatabase("QSQLITE")
+        db.setDatabaseName(self.dir)
+        model = QSqlTableModel()
+        model.setTable('output')
+        model.setEditStrategy(QSqlTableModel.OnFieldChange)
+        self.table_view_output.setModel(model)
+        model.select()
+        model.setHeaderData(0, Qt.Horizontal, '序号')
+        model.setHeaderData(1, Qt.Horizontal, 'BRB编号')
+        model.setHeaderData(2, Qt.Horizontal, '芯板厚度\n（mm）')
+        model.setHeaderData(3, Qt.Horizontal, '套筒壁厚\n（mm）')
+        model.setHeaderData(4, Qt.Horizontal, '封头板厚度\n（mm）')
+        model.setHeaderData(5, Qt.Horizontal, '接头宽度\n（mm）')
+        model.setHeaderData(6, Qt.Horizontal, '接头高度\n（mm）')
+        model.setHeaderData(7, Qt.Horizontal, '芯板宽度\n（mm）')
+        model.setHeaderData(8, Qt.Horizontal, '芯板高度\n（mm）')
+        model.setHeaderData(9, Qt.Horizontal, '外观宽度\n（mm）')
+        model.setHeaderData(10, Qt.Horizontal, '外观高度\n（mm）')
+        model.setHeaderData(11, Qt.Horizontal, 'ls（mm）')
+        model.setHeaderData(12, Qt.Horizontal, 'ln（mm）')
+        model.setHeaderData(13, Qt.Horizontal, 'lt（mm）')
+        model.setHeaderData(14, Qt.Horizontal, 'lx（mm）')
+        model.setHeaderData(15, Qt.Horizontal, 'lc（mm）')
+        model.setHeaderData(16, Qt.Horizontal, 'lst（mm）')
+        model.setHeaderData(17, Qt.Horizontal, '接头用钢量\n（ton）')
+        model.setHeaderData(18, Qt.Horizontal, '芯板用钢量\n（ton）')
+        model.setHeaderData(19, Qt.Horizontal, '套筒用钢量\n（ton）')
+        model.setHeaderData(20, Qt.Horizontal, '钢材总重量\n（ton）')
+        model.setHeaderData(21, Qt.Horizontal, '混凝土重量\n（ton）')
+        model.setHeaderData(22, Qt.Horizontal, 'BRB总重量\n（ton）')
+        # 隐藏第一列
+        self.table_view_output.setColumnHidden(0, True)
+
+    def openProject(self, name, type, dir):
+        self.name = name
+        self.type = type
+        self.dir = dir
+        if self.type == "BRB设计（仅产品）":
+            # 添加Tab控件
+            self.tab.addTab(self.splitter, self.name)
+            self.root = QTreeWidgetItem(self.tree)
+            self.root.setText(0, self.name)
+            self.showBRBOnlyInput(self.dir)
+            self.showBRBOnlyOutput()
+        else:
+            pass
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)

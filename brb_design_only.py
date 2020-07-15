@@ -12,7 +12,7 @@ import sqlite3
 
 class BRBDesignOnly(QWidget, Ui_brbDesign):
     # 新建BRB项目信号
-    new_brb_signal = pyqtSignal(str,str)
+    new_brb_signal = pyqtSignal(str)
     def __init__(self):
         super().__init__()
         self.setupUi(self)
@@ -43,8 +43,8 @@ class BRBDesignOnly(QWidget, Ui_brbDesign):
         """接受新建对话框信息"""
         self.dir = path + "/data.db"
         print(self.dir)
-        sql_create = "create table input(序号 integer primary key autoincrement," \
-                     "BRB编号 varchar(10)," \
+        sql_create = "create table if not exists input(序号 integer primary key autoincrement," \
+                     "BRB编号 varchar(10) NOT NULL unique ," \
                      "BRB类型 varchar(10)," \
                      "屈服承载力（kN） int," \
                      "长度（mm） integer ," \
@@ -57,7 +57,8 @@ class BRBDesignOnly(QWidget, Ui_brbDesign):
                      "外观限宽（mm） varchar(10)," \
                      "外观限高（mm） varchar(10)," \
                      "套筒壁厚（mm） varchar (30)," \
-                     "芯板厚度（mm） varchar (20))"
+                     "芯板厚度（mm） varchar (20)," \
+                     "接头强度系数 float)"
         conn = sqlite3.connect(self.dir)
         cur = conn.cursor()
         # 创建信息输入表
@@ -98,16 +99,18 @@ class BRBDesignOnly(QWidget, Ui_brbDesign):
         tst_list = self.tst_le.text()
         # 芯板设计板厚
         tc_list = self.tc_le.text()
+        # 接头强度系数
+        beta = self.strength_factor_le.text()
         # 将数据存储到sqlite数据库
         conn = sqlite3.connect(self.dir)
         cur = conn.cursor()
         sql_insert = "insert into input (BRB编号,BRB类型,屈服承载力（kN）,长度（mm）,外观形状,连接形式,接头形式," \
-                     "接头材料,芯板形式,芯板材料,外观限宽（mm）,外观限高（mm）,套筒壁厚（mm）,芯板厚度（mm）) " \
-                     "values (?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+                     "接头材料,芯板形式,芯板材料,外观限宽（mm）,外观限高（mm）,套筒壁厚（mm）,芯板厚度（mm）,接头强度系数) " \
+                     "values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
         # 录入用户输入数据
         try:
             cur.execute(sql_insert, (brb_num,brb_type,nby,l_brb,outlook,connect_form,joint_form
-                                ,joint_material,core_form,core_material,w_lim,d_lim,tst_list,tc_list))
+                                ,joint_material,core_form,core_material,w_lim,d_lim,tst_list,tc_list,beta))
             conn.commit()
         except Exception as e:
             print(e)
@@ -116,7 +119,7 @@ class BRBDesignOnly(QWidget, Ui_brbDesign):
             conn.close()
 
         # 发送新建BRB信号
-        self.new_brb_signal.emit(brb_num, self.dir)
+        self.new_brb_signal.emit(self.dir)
 
 
 if __name__ == "__main__":

@@ -28,7 +28,6 @@ class NewProject(QWidget, Ui_Form):
         # print(path)
         self.save_to_le.setText(self.path)
 
-
     def new_and_save(self):
         self.signal.emit(self.proj_name_le.text(), self.path)
         self.close()
