@@ -1,18 +1,26 @@
 import math
 import sqlite3
 import pymysql
+from PyQt5.QtSql import QSqlDatabase, QSqlTableModel, QSqlRecord
+from PyQt5.QtWidgets import  (QApplication, QMainWindow,QFileDialog,
+                         QAbstractItemView,  QMessageBox,QDataWidgetMapper)
 
+from PyQt5.QtCore import  (pyqtSlot, Qt,QItemSelectionModel,
+                         QModelIndex,QFile,QIODevice)
 
 class Calculation:
     """数值计算"""
+    def __init__(self):
+        super().__init__()
 
-    def project_directory(self, proj_name, proj_path):
-        self.proj_name = proj_name
-        self.proj_dir = proj_path + "/data.db"
+    def project_directory(self, pro_name, pro_type, pro_path):
+        self.pro_name = pro_name
+        self.pro_dir = pro_path + "/data.db"
 
     def calculation_brb(self):
         """brb尺寸计算"""
         e = 206000   # 弹性模量
+        self.brb_out_list = []
         for tc in self.tc_list:
             # 从数据库获取对应板厚的强度和系数参数
             conn = pymysql.connect(
@@ -55,13 +63,10 @@ class Calculation:
 
             # 计算brb核心面积
             ac = self.beta * self.nby * 1000 / η / fy
-            print(ac)
             # 计算接头面积
             aj = self.beta * nd * 1000 / ft
-            print(aj)
 
             for tst in self.tst_list:
-
                 tc = int(tc)
                 tst = int(tst)
                 # 设置接头与套筒内壁距离，以保证接头尺寸为10的模数
@@ -370,19 +375,25 @@ class Calculation:
                             aj + ac) / 2 - lc * ac) / 10 ** 9, 3)
                 wei_con = round(ρc * v_con, 3)
                 wei_total = round(wei_steel + wei_con, 3)
-                self.brb_out = [self.brb_num, tc, tst, th, wj, dj, wc, dc, w, d,
+                brb_out = [self.brb_num, tc, tst, th, wj, dj, wc, dc, w, d,
                            ls, ln, lt, lx, lc, lst, wei_c, wei_j, wei_st, wei_steel, wei_con, wei_total]
 
-    def calculation_brb_all(self):
-        """计算全部，均返回最优结果"""
+                if brb_out:
+                    self.brb_out_list.append(brb_out)
+        if not self.brb_out_list:
+            print("%s没有满足条件的解" % self.brb_num)
+
+
+    def calculation_brb_only_all(self):
+        """计算全部BRB（不带节点），均返回最优结果"""
         # 从数据库获取BRB设计数据
-        conn = sqlite3.connect(self.proj_dir)
+        conn = sqlite3.connect(self.pro_dir)
         # conn = sqlite3.connect("data.db")
         cur = conn.cursor()
         sql = "select * from input"
 
         sql_create = "create table if not exists output(id INTEGER primary key autoincrement, " \
-                     "BRB编号 varchar(10),tc int, tst int, th int,wj int,dj int,wc int, dc int, w int, d int, " \
+                     "brb_num varchar(10),tc int, tst int, th int,wj int,dj int,wc int, dc int, w int, d int, " \
                      "ls int, ln int, lt int, lx int, lc int, lst int, wei_c float, wei_j float, wei_st float," \
                      " wei_steel float,wei_con float, wei_total float)"
         try:
@@ -412,25 +423,20 @@ class Calculation:
             self.tc_list = brb_in[14].split(',')
             self.tc_list.pop()
             self.beta = brb_in[15]
-            brb_out_list = []
+
             self.calculation_brb()
 
-            try:
-                brb_out_list.append(self.brb_out)
-            except:
-                print("%s没有符合条件的解" % (self.brb_num))
             # 按用钢量排序，并取第一条结果（用钢量最少）
-            finally:
-                if brb_out_list:
-                    brb_out_best = sorted(brb_out_list, key=(lambda item: item[19]))[0]
-                    print(brb_out_best)
-                    brb_out_best_list.append(brb_out_best)
+            if self.brb_out_list:
+                brb_out_best = sorted(self.brb_out_list, key=(lambda item: item[19]))[0]
+                print(brb_out_best)
+                brb_out_best_list.append(brb_out_best)
 
-        sql_insert = "insert into output (BRB编号, tc, tst, th, wj, dj, wc, dc, w, d, ls, ln, lt, lx, lc, lst, " \
+        sql_insert = "insert into output (brb_num, tc, tst, th, wj, dj, wc, dc, w, d, ls, ln, lt, lx, lc, lst, " \
                      "wei_c, wei_j, wei_st, wei_steel, wei_con, wei_total) " \
                      "values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
-        sql_truncate = "delete from output"     # 清空output表
-        conn = sqlite3.connect(self.proj_dir)
+        sql_truncate = "delete from output"     # 清空output_temp表
+        conn = sqlite3.connect(self.pro_dir)
         # conn = sqlite3.connect("data.db")
         cur =conn.cursor()
         cur.execute(sql_truncate)
@@ -444,8 +450,77 @@ class Calculation:
         cur.close()
         conn.close()
 
+    def calculation_brb_only_sel(self, brb_num):
+        """计算选择项的结果"""
+
+        # 从数据库获取BRB设计数据
+        conn = sqlite3.connect(self.pro_dir)
+        cur = conn.cursor()
+        sql = "select * from input where BRB编号 = (?) "
+
+        sql_create = "create table if not exists output(id INTEGER primary key autoincrement, " \
+                     "brb_num varchar(10),tc int, tst int, th int,wj int,dj int,wc int, dc int, w int, d int, " \
+                     "ls int, ln int, lt int, lx int, lc int, lst int, wei_c float, wei_j float, wei_st float," \
+                     " wei_steel float,wei_con float, wei_total float)"
+        try:
+            cur.execute(sql_create)
+        except Exception as ex:
+            print(ex)
+
+        cur.execute(sql, [brb_num])
+        brb_in = cur.fetchone()
+        cur.close()
+        conn.close()
+
+        self.brb_num = brb_in[1]
+        self.brb_type = brb_in[2]
+        self.nby = brb_in[3]
+        self.l_brb = brb_in[4]
+        self.outlook = brb_in[5]
+        self.connect_form = brb_in[6]
+        self.joint_form = brb_in[7]
+        self.joint_material = brb_in[8]
+        self.core_form = brb_in[9]
+        self.core_material = brb_in[10]
+        self.w_lim = brb_in[11]
+        self.d_lim = brb_in[12]
+        self.tst_list = brb_in[13].split(',')
+        self.tst_list.pop()
+        self.tc_list = brb_in[14].split(',')
+        self.tc_list.pop()
+        self.beta = brb_in[15]
+        self.calculation_brb()
+
+        sql_create = "create table if not exists output_temp (id INTEGER primary key autoincrement, " \
+                     "brb_num varchar(10),tc int, tst int, th int,wj int,dj int,wc int, dc int, w int, d int, " \
+                     "ls int, ln int, lt int, lx int, lc int, lst int, wei_c float, wei_j float, wei_st float," \
+                     " wei_steel float,wei_con float, wei_total float)"
+
+        sql_insert = "insert into output_temp (brb_num, tc, tst, th, wj, dj, wc, dc, w, d, ls, ln, lt, lx, lc, lst, " \
+                     "wei_c, wei_j, wei_st, wei_steel, wei_con, wei_total) " \
+                     "values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+        sql_truncate = "delete from output_temp"     # 清空output表
+        conn = sqlite3.connect(self.pro_dir)
+        cur =conn.cursor()
+        cur.execute(sql_create)
+        cur.execute(sql_truncate)
+        conn.commit()
+        if self.brb_out_list:
+            for item in self.brb_out_list:
+                cur.execute(sql_insert, (item[0],item[1],item[2],item[3],item[4],
+                                         item[5],item[6],item[7],item[8],item[9],item[10],item[11],item[12],item[13],
+                                         item[14],item[15],item[16],item[17],item[18],item[19],item[20],item[21]))
+                conn.commit()
+        cur.close()
+        conn.close()
+
+    def calculation_brb_with_gusset_all(self):
+        """计算全部BRB（带节点），均返回最优结果"""
+        pass
+
+
 
 if __name__ == "__main__":
     cal = Calculation()
-    cal.calculation_brb_all()
+    cal.calculation_brb_only_all()
 

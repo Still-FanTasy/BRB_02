@@ -18,7 +18,6 @@ class OpenProject(QWidget, Ui_Form):
         self.setupUi(self)
 
     def open_dialog(self):
-        print("打开文件对话框")
         self.path = QFileDialog.getExistingDirectory(self, "打开项目", "C:\\Users\Administrator\Documents")
         self.dir = self.path + "/data.db"
         if self.path != "":
@@ -43,9 +42,8 @@ class OpenProject(QWidget, Ui_Form):
                 self.proj_dir_le.setText(self.path)
 
     def open_project(self):
-        print("打开项目")
         type = self.proj_type_cb.currentText()
-        self.open_signal.emit(self.proj_name, type, self.dir)
+        self.open_signal.emit(self.proj_name, type, self.path)
 
 
 if __name__ == '__main__':

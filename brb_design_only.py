@@ -39,10 +39,9 @@ class BRBDesignOnly(QWidget, Ui_brbDesign):
         for tst in tst_list:
             self.tst_le.insert(tst + ',')
 
-    def new_database(self, name, path):
+    def new_database(self, name, tp, path):
         """接受新建对话框信息"""
         self.dir = path + "/data.db"
-        print(self.dir)
         sql_create = "create table if not exists input(序号 integer primary key autoincrement," \
                      "BRB编号 varchar(10) NOT NULL unique ," \
                      "BRB类型 varchar(10)," \
@@ -59,10 +58,12 @@ class BRBDesignOnly(QWidget, Ui_brbDesign):
                      "套筒壁厚（mm） varchar (30)," \
                      "芯板厚度（mm） varchar (20)," \
                      "接头强度系数 float)"
+        sql_02 = "UPDATE sqlite_sequence SET seq = 0 WHERE name = 'input'"
         conn = sqlite3.connect(self.dir)
         cur = conn.cursor()
         # 创建信息输入表
         try:
+            # cur.execute(sql_02)
             cur.execute(sql_create)
         except Exception as e:
             print(e)
@@ -70,7 +71,7 @@ class BRBDesignOnly(QWidget, Ui_brbDesign):
             cur.close()
             conn.close()
 
-    def apply(self):
+    def append(self):
         """应用按钮点击槽函数"""
         # 材料类型
         core_material = self.core_material_cb.currentText()
@@ -104,13 +105,22 @@ class BRBDesignOnly(QWidget, Ui_brbDesign):
         # 将数据存储到sqlite数据库
         conn = sqlite3.connect(self.dir)
         cur = conn.cursor()
+        sql_qurey = "select * from input where BRB编号 = (?)"
         sql_insert = "insert into input (BRB编号,BRB类型,屈服承载力（kN）,长度（mm）,外观形状,连接形式,接头形式," \
                      "接头材料,芯板形式,芯板材料,外观限宽（mm）,外观限高（mm）,套筒壁厚（mm）,芯板厚度（mm）,接头强度系数) " \
                      "values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+        sql_update = "update input set BRB类型=(?), 屈服承载力（kN）=(?), 长度（mm）=(?), 外观形状=(?), " \
+                     "连接形式=(?), 接头形式=(?), 接头材料=(?), 芯板形式=(?), 芯板材料=(?),外观限宽（mm）=(?), " \
+                     "外观限高（mm）=(?), 套筒壁厚（mm）=(?), 芯板厚度（mm）=(?), 接头强度系数=(?) where BRB编号 = (?)"
         # 录入用户输入数据
+        cur.execute(sql_qurey, [brb_num])
         try:
-            cur.execute(sql_insert, (brb_num,brb_type,nby,l_brb,outlook,connect_form,joint_form
-                                ,joint_material,core_form,core_material,w_lim,d_lim,tst_list,tc_list,beta))
+            if cur.fetchall():
+                cur.execute(sql_update, (brb_type,nby,l_brb,outlook,connect_form,joint_form,joint_material,
+                                         core_form,core_material,w_lim,d_lim,tst_list,tc_list,beta,brb_num))
+            else:
+                cur.execute(sql_insert, (brb_num,brb_type,nby,l_brb,outlook,connect_form,joint_form,
+                                         joint_material,core_form,core_material,w_lim,d_lim,tst_list,tc_list,beta))
             conn.commit()
         except Exception as e:
             print(e)

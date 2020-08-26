@@ -84,7 +84,7 @@ class Ui_Form(object):
         self.proj_type_cb.setItemText(0, _translate("Form", "BRB设计（仅产品）"))
         self.proj_type_cb.setItemText(1, _translate("Form", "BRB设计（带节点）"))
         self.label.setText(_translate("Form", "项目路径："))
-        self.open_dialog_pb.setText(_translate("Form", "打开"))
+        self.open_dialog_pb.setText(_translate("Form", "…"))
         self.ok_btn.setText(_translate("Form", "确定"))
         self.pushButton_3.setText(_translate("Form", "取消"))
 
