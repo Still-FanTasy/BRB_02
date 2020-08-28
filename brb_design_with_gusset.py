@@ -139,26 +139,26 @@ class BRBDesignWithGusset(QWidget, Ui_Form):
                 db_l = db_low/2
                 db_r = db_low/2
                 db_c = db_up / 2
-                la = math.sqrt(s_**2/4 + h_**2)
-                θ = math.atan(2*h_/s_)*180/math.pi
+                self.la = math.sqrt(s_**2/4 + h_**2)
+                self.θ = math.atan(2*h_/s_)*180/math.pi
             elif config_form == 'V字':
                 db_l = db_up/2
                 db_r = db_up/2
                 db_c = db_low / 2
-                la = math.sqrt(s_ ** 2 / 4 + h_ ** 2)
-                θ = math.atan(2 * h_ /s_) * 180 / math.pi
+                self.la = math.sqrt(s_ ** 2 / 4 + h_ ** 2)
+                self.θ = math.atan(2 * h_ /s_) * 180 / math.pi
             elif config_form == '/型':
                 db_l = db_low/2
                 db_r = db_up/2
                 db_c = 0
-                la = math.sqrt(s_**2 + h_**2)
-                θ = math.atan(h_ /s_) * 180 / math.pi
+                self.la = math.sqrt(s_**2 + h_**2)
+                self.θ = math.atan(h_ /s_) * 180 / math.pi
             else:
                 db_l = db_up/2
                 db_r = db_low/2
                 db_c = 0
-                la = math.sqrt(s_ ** 2 + h_ ** 2)
-                θ = math.atan(h_ / s_) * 180 / math.pi
+                self.la = math.sqrt(s_ ** 2 + h_ ** 2)
+                self.θ = math.atan(h_ / s_) * 180 / math.pi
 
             # 控制角度计算
             θ_l = math.atan(2*db_l/wc_l)*180/math.pi
@@ -166,26 +166,26 @@ class BRBDesignWithGusset(QWidget, Ui_Form):
 
             # 计算支撑最小长度
             if config_form == '人字' or config_form == 'V字':
-                if θ_l <= θ:
-                    l_brb_l = la - (db_l + 50)/math.sin(θ*math.pi/180) - (db_c + 50)/math.sin(θ*math.pi/180) - 600
+                if θ_l <= self.θ:
+                    l_brb_l = self.la - (db_l + 50)/math.sin(self.θ*math.pi/180) - (db_c + 50)/math.sin(self.θ*math.pi/180) - 600
                 else:
-                    l_brb_l = la - (0.5*wc_l + 50)/math.cos(θ*math.pi/180) - (db_c + 50)/math.sin(θ*math.pi/180) - 600
+                    l_brb_l = self.la - (0.5*wc_l + 50)/math.cos(self.θ*math.pi/180) - (db_c + 50)/math.sin(self.θ*math.pi/180) - 600
 
-                if θ_r <= θ:
-                    l_brb_r = la - (db_r + 50)/math.sin(θ*math.pi/180) - (db_c + 50)/math.sin(θ*math.pi/180) - 600
+                if θ_r <= self.θ:
+                    l_brb_r = self.la - (db_r + 50)/math.sin(self.θ*math.pi/180) - (db_c + 50)/math.sin(self.θ*math.pi/180) - 600
                 else:
-                    l_brb_r = la - (0.5*wc_r + 50)/math.cos(θ*math.pi/180) - (db_c + 50)/math.sin(θ*math.pi/180) - 600
+                    l_brb_r = self.la - (0.5*wc_r + 50)/math.cos(self.θ*math.pi/180) - (db_c + 50)/math.sin(self.θ*math.pi/180) - 600
 
                 l_brb = min(l_brb_l, l_brb_r)
             else:
-                if θ_l <= θ and θ_r <= θ:
-                    l_brb = la - (db_l + 50)/math.sin(θ*math.pi/180) - (db_r + 50)/math.sin(θ*math.pi/180) - 600
-                elif θ_l <= θ < θ_r:
-                    l_brb = la - (db_l + 50)/math.sin(θ*math.pi/180) - (0.5*wc_r + 50)/math.cos(θ*math.pi/180) - 600
-                elif θ_r <= θ < θ_l:
-                    l_brb = la - (0.5*wc_l + 50)/math.cos(θ*math.pi/180) - (db_r + 50)/math.sin(θ*math.pi/180) - 600
+                if θ_l <= self.θ and θ_r <= self.θ:
+                    l_brb = self.la - (db_l + 50)/math.sin(self.θ*math.pi/180) - (db_r + 50)/math.sin(self.θ*math.pi/180) - 600
+                elif θ_l <= self.θ < θ_r:
+                    l_brb = self.la - (db_l + 50)/math.sin(self.θ*math.pi/180) - (0.5*wc_r + 50)/math.cos(self.θ*math.pi/180) - 600
+                elif θ_r <= self.θ < θ_l:
+                    l_brb = self.la - (0.5*wc_l + 50)/math.cos(self.θ*math.pi/180) - (db_r + 50)/math.sin(self.θ*math.pi/180) - 600
                 else:
-                    l_brb = la - (0.5*wc_l + 50)/math.cos(θ*math.pi/180) - (0.5*wc_r + 50)/math.cos(θ*math.pi/180) - 600
+                    l_brb = self.la - (0.5*wc_l + 50)/math.cos(self.θ*math.pi/180) - (0.5*wc_r + 50)/math.cos(self.θ*math.pi/180) - 600
 
             if self.l_brb_le.text() == '':
                 self.l_brb = l_brb
@@ -209,7 +209,7 @@ class BRBDesignWithGusset(QWidget, Ui_Form):
 
             # 计算屈服承载力上限和下限
             nby_up = int(0.9*ae*η*fy*ζ/1000)
-            nby_low = int(max(1.1*self.l_brb/la*ae*η*fy*ζ/1000, nb))
+            nby_low = int(max(1.1*self.l_brb/self.la*ae*η*fy*ζ/1000, nb))
             self.nby_up_le.setText(str(nby_up))
             self.nby_low_le.setText(str(nby_low))
 
@@ -224,10 +224,8 @@ class BRBDesignWithGusset(QWidget, Ui_Form):
                        '底层标高（m） float,' \
                        '节点板材料 varchar,' \
                        'C（mm） int,' \
-                       'tf（mm） int,' \
-                       'Wf（mm） int,' \
-                       'tc（mm） int,' \
-                       'tst（mm） int)'
+                       'tsf（mm） int,' \
+                       'Wsf（mm） int)'
 
         sql_create_2 = 'create table if not exists input_story ' \
                        '(层号 integer primary key ,' \
@@ -236,7 +234,9 @@ class BRBDesignWithGusset(QWidget, Ui_Form):
                        '屈服力上限（kN） float,' \
                        '屈服力下限（kN） float,' \
                        '支撑内力（kN） float,' \
+                       '支撑轴线长度（mm） int,' \
                        '支撑长度（mm） int,' \
+                       '支撑角度 int,' \
                        '等效截面积（mm²） int,' \
                        '接头强度系数 float,' \
                        '外观限宽（mm） varchar(10),' \
@@ -258,7 +258,9 @@ class BRBDesignWithGusset(QWidget, Ui_Form):
                        'Db_low int,' \
                        't_low int,' \
                        'Db_up int,' \
-                       't_up int)'
+                       't_up int,' \
+                       'tc int,' \
+                       'tst int)'
 
         sql_renum_1 = "UPDATE sqlite_sequence SET seq = 0 WHERE name = 'input_summary'"
         conn = sqlite3.connect(self.dir)
@@ -300,7 +302,8 @@ class BRBDesignWithGusset(QWidget, Ui_Form):
                        '梁右共用 int,' \
                        '梁中共用 int,' \
                        '柱左共用 int,' \
-                       '柱右共用 int)'
+                       '柱右共用 int,' \
+                       '所在轴线 varchar not null)'
 
         sql_create_4 = 'create table if not exists input_embed_rebar' \
                        '(层号 integer primary key,' \
@@ -461,21 +464,23 @@ class BRBDesignWithGusset(QWidget, Ui_Form):
 
         sql_query_1 = "select * from input_summary where 所在轴线 = (?)"
         sql_insert_1 = "insert into input_summary" \
-                       "(所在轴线,结构类型,跨距（mm）,底层标高（m）,节点板材料,C（mm）,tf（mm）,Wf（mm）,tc（mm）,tst（mm）) " \
-                       "values (?,?,?,?,?,?,?,?,?,?)"
+                       "(所在轴线,结构类型,跨距（mm）,底层标高（m）,节点板材料,C（mm）,tsf（mm）,Wsf（mm）) " \
+                       "values (?,?,?,?,?,?,?,?)"
         sql_update_1 = "update input_summary set 结构类型 = (?),跨距（mm）= (?),底层标高（m）= (?),节点板材料,C（mm）= (?)," \
-                       "tf（mm）= (?),Wf（mm）= (?),tc（mm）= (?),tst（mm）= (?) where 所在轴线 = (?)"
+                       "tsf（mm）= (?),Wsf（mm）= (?) where 所在轴线 = (?)"
         sql_query_2 = "select * from input_story where 层号 = (?)"
         sql_insert_2 = "insert into input_story " \
-                       "(层号,层高（mm）,屈服承载力（kN）,屈服力上限（kN）,屈服力下限（kN）,支撑内力（kN）,支撑长度（mm）," \
-                       "等效截面积（mm²）,接头强度系数,外观限宽（mm）,外观限高（mm）,外观形状,刚度匹配,BRB类型," \
-                       "布置形式,接头材料,芯板材料,接头形式,芯板形式,连接形式,预埋件形式,Wc_l,Ec_l,Wc_r,Ec_r,Db_low,t_low," \
-                       "Db_up,t_up) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
-        sql_update_2 = "update input_story set 层高（mm）=(?),屈服承载力（kN）=(?),支撑内力（kN）=(?),支撑长度（mm）=(?)," \
+                       "(层号,层高（mm）,屈服承载力（kN）,屈服力上限（kN）,屈服力下限（kN）,支撑内力（kN）," \
+                       "支撑轴线长度（mm）,支撑长度（mm）,支撑角度,等效截面积（mm²）,接头强度系数,外观限宽（mm）," \
+                       "外观限高（mm）,外观形状,刚度匹配,BRB类型,布置形式,接头材料,芯板材料,接头形式,芯板形式,连接形式," \
+                       "预埋件形式,Wc_l,Ec_l,Wc_r,Ec_r,Db_low,t_low,Db_up,t_up,tc,tst,所在轴线) " \
+                       "values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+        sql_update_2 = "update input_story set 层高（mm）=(?),屈服承载力（kN）=(?),支撑内力（kN）=(?)," \
+                       "支撑轴线长度（mm）=(?),支撑长度（mm）=(?),支撑角度=(?)," \
                        "等效截面积（mm²）=(?),接头强度系数=(?),外观限宽（mm）=(?),外观限高（mm）=(?)," \
                        "外观形状=(?),刚度匹配=(?),BRB类型=(?),布置形式=(?),接头材料=(?),芯板材料=(?),接头形式=(?)," \
                        "芯板形式=(?),连接形式=(?),预埋件形式=(?),Wc_l=(?),Ec_l=(?),Wc_r=(?),Ec_r=(?),Db_low=(?)," \
-                       "t_low=(?),Db_up=(?),t_up=(?) where 层号 = (?)"
+                       "t_low=(?),Db_up=(?),t_up=(?),tc=(?),tst=(?) ,所在轴线=(?) where 层号 = (?)"
         sql_query_3 = "select * from input_embed_steel where 层号 = (?)"
         sql_insert_3 = "insert into input_embed_steel(层号, 钢板材料, 腹板形式, 栓钉直径, 梁砼, 柱砼, b1, b2, b3, t1, " \
                        "t2, t3, c, d, h1_l, h2_l, h_c, h1_r, h2_r, 梁左共用, 梁右共用, 梁中共用, 柱左共用, 柱右共用) " \
@@ -499,11 +504,9 @@ class BRBDesignWithGusset(QWidget, Ui_Form):
         try:
             if story_num == 1:
                 if cur.fetchall():
-                    cur.execute(sql_update_1, (structure_type, span, ele_bottom, gusset_material, size_c, tf, wf,
-                                               tc_list, tst_list, axis))
+                    cur.execute(sql_update_1, (structure_type, span, ele_bottom, gusset_material, size_c, tf, wf, axis))
                 else:
-                    cur.execute(sql_insert_1, (axis, structure_type, span, ele_bottom, gusset_material, size_c, tf, wf,
-                                               tc_list, tst_list))
+                    cur.execute(sql_insert_1, (axis, structure_type, span, ele_bottom, gusset_material, size_c, tf, wf))
                 conn.commit()
         except Exception as e:
             print(e)
@@ -517,15 +520,16 @@ class BRBDesignWithGusset(QWidget, Ui_Form):
         cur.execute(sql_query_2, [story_num])
         try:
             if cur.fetchall():
-                cur.execute(sql_update_2, (h_story, nby, nby_up, nby_low, force, self.l_brb, ae, beta, w_lim, d_lim,
-                                           outlook, stiff_match, brb_type, config_form, joint_material, core_material,
-                                           joint_form, core_form, connect_form, embed_form, wc_l, ec_l, wc_r, ec_r,
-                                           db_low, tf_low, db_up, tf_up,story_num))
-            else:
-                cur.execute(sql_insert_2, (story_num, h_story, nby, nby_up, nby_low, force, self.l_brb, ae, beta, w_lim,
-                                           d_lim, outlook, stiff_match, brb_type, config_form, joint_material,
+                cur.execute(sql_update_2, (h_story, nby, nby_up, nby_low, force, self.la,self.l_brb, ae, beta,
+                                           w_lim, d_lim,outlook, stiff_match, brb_type, config_form, joint_material,
                                            core_material,joint_form, core_form, connect_form, embed_form, wc_l, ec_l,
-                                           wc_r, ec_r, db_low, tf_low, db_up, tf_up))
+                                           wc_r, ec_r,db_low, tf_low, db_up, tf_up,tc_list,tst_list,story_num))
+            else:
+                cur.execute(sql_insert_2, (story_num, h_story, nby, nby_up, nby_low, force, self.la, self.l_brb,
+                                           ae, beta, w_lim,d_lim, outlook, stiff_match, brb_type, config_form,
+                                           joint_material,core_material,joint_form, core_form, connect_form,
+                                           embed_form, wc_l, ec_l,wc_r, ec_r, db_low, tf_low, db_up, tf_up,
+                                           tc_list,tst_list))
             conn.commit()
         except Exception as e:
             print(e)

@@ -62,7 +62,7 @@ class Calculation:
                 nd = self.nby
 
             # 计算brb核心面积
-            ac = self.beta * self.nby * 1000 / η / fy
+            ac = self.nby * 1000 / η / fy
             # 计算接头面积
             aj = self.beta * nd * 1000 / ft
 

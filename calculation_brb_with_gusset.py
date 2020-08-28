@@ -62,14 +62,14 @@ class Calculation:
                 nd = self.nby
 
             # 计算brb核心面积
-            ac = self.beta * self.nby * 1000 / η / fy
+            ac = self.nby * 1000 / η / fy
             # 计算接头面积
             aj = self.beta * nd * 1000 / ft
 
             for tst in self.tst_list:
                 tc = int(tc)
                 tst = int(tst)
-                # 设置接头与套筒内壁距离，以保证接头尺寸为10的模数
+                # 设置接头与套筒内壁距离，以保证接头尺寸为5的模数
                 if tst in [6, 16]:
                     c = 8
                 elif tst in [8, 18]:
@@ -350,38 +350,100 @@ class Calculation:
                     lt = round((x - 30) / math.tan(15 * math.pi / 180))
                     lx = math.ceil((1000 * self.nby - 0.9 * ac * fy) / (4 * 0.9 * 0.58 * fy * tc))
 
-                # 几个常数
-                ls = 100
-                ln = 100
-                th = 8
-                ρs = 7.85
-                ρc = 2.5
+                if self.config_form == '人字':
+                    db_l = self.db_low / 2
+                    db_r = self.db_low / 2
+                    db_c = self.db_up / 2
+                elif self.config_form == 'V字':
+                    db_l = self.db_up / 2
+                    db_r = self.db_up / 2
+                    db_c = self.db_low / 2
+                elif self.config_form == '/型':
+                    db_l = self.db_low / 2
+                    db_r = self.db_up / 2
+                    db_c = 0
+                else:
+                    db_l = self.db_up / 2
+                    db_r = self.db_low / 2
+                    db_c = 0
 
-                # 核心段长度
-                lc = self.l_brb - 2 * (ls + ln + lt + lx)
-                if lc < 0.5 * self.l_brb:
-                    continue
-                # 套筒长度
-                lst = self.l_brb - 2 * th - 2 * ls
+                # 节点板尺寸计算
+                lj_l = (self.la - self.l_brb)/2
+                lj_r = (self.la - self.l_brb)/2
+                if self.config_form == '人字' or self.config_form == 'V字':
+                    lj_c = (self.la - self.l_brb)/2
+                else:
+                    lj_c = 0
 
-                # 用钢量（吨）
-                wei_c = round(2 * ρs * lc * ac / 10 ** 9, 3)
-                wei_j = round(2 * ρs * (ls + ln + lt + lx) * aj / 10 ** 9, 3)
-                wei_st = round(ρs * ((w * d - (w - 2 * tst) * (d - 2 * tst)) * lst + 2 * w * d * th) / 10 ** 9, 3)
-                wei_steel = round(wei_c + wei_j + wei_st, 3)
+                # 左角部节点板
+                lg_h_l = lj_l*math.cos(self.θ*math.pi/180) - 1/2*self.wc_l + (wj/2 + self.size_c)*math.sin(self.θ*math.pi/180)
+                lsf_h_l = lj_l*math.cos(self.θ*math.pi/180) - 1/2*self.wc_l - (wj/2 + self.size_c)*math.sin(self.θ*math.pi/180)
+                lg_v_l = lj_l*math.sin(self.θ*math.pi/180) - db_l + (wj/2 + self.size_c)*math.cos(self.θ*math.pi/180)
+                lsf_v_l = lj_l*math.sin(self.θ*math.pi/180) - db_l - (wj/2 + self.size_c)*math.cos(self.θ*math.pi/180)
+                # 右角部节点板
+                lg_h_r = lj_r*math.cos(self.θ*math.pi/180) - 1/2*self.wc_r + (wj/2 + self.size_c)*math.sin(self.θ*math.pi/180)
+                lsf_h_r = lj_r*math.cos(self.θ*math.pi/180) - 1/2*self.wc_r - (wj/2 + self.size_c)*math.sin(self.θ*math.pi/180)
+                lg_v_r = lj_r*math.sin(self.θ*math.pi/180) - db_r + (wj/2 + self.size_c)*math.cos(self.θ*math.pi/180)
+                lsf_v_r = lj_r*math.sin(self.θ*math.pi/180) - db_r - (wj/2 + self.size_c)*math.cos(self.θ*math.pi/180)
+                # 中间节点板
+                if self.config_form == '人字' or self.config_form == 'V字':
+                    lg_h_c = (lj_c*math.cos(self.θ*math.pi/180) + (wj/2 + self.size_c)*math.sin(self.θ*math.pi/180))*2
+                    lsf_h_c = (lj_c*math.cos(self.θ*math.pi/180) - (wj/2 + self.size_c)*math.sin(self.θ*math.pi/180))*2
+                    lg_v_c = lj_c*math.sin(self.θ*math.pi/180) - db_c + (wj/2 + self.size_c)*math.cos(self.θ*math.pi/180)
+                    lsf_v_c = lj_c*math.sin(self.θ*math.pi/180) - db_c - (wj/2 + self.size_c)*math.cos(self.θ*math.pi/180)
+                else:
+                    lg_h_c = 0
+                    lsf_h_c = 0
+                    lg_v_c = 0
+                    lsf_v_c = 0
+                # 焊缝强度验算（角部节点板力的分配方法：泛均力法）
+                # 1、左角部节点板
+                huc_l = 1.2*nd*1/2*self.wc_l*math.sin(self.θ*math.pi/180)/(db_l + 0.5*lg_v_l)
+                vub_l = 1.2*nd*(db_l*((db_l + 0.5*lg_v_l)*math.cos(self.θ*math.pi/180) - 0.5*self.wc_l*
+                                      math.sin(self.θ*math.pi/180))/(0.5*lg_h_l*(db_l + 0.5*lg_v_l)))
+                hub_l = 1.2*nd*math.cos(self.θ*math.pi/180) - huc_l
+                vuc_l = 1.2*nd*math.sin(self.θ*math.pi/180) - vub_l
+                # 2、右角部节点板
+                huc_r = 1.2*nd*1/2*self.wc_r*math.sin(self.θ*math.pi/180)/(db_r + 0.5*lg_v_r)
+                vub_r = 1.2*nd*(db_l*((db_r + 0.5*lg_v_r)*math.cos(self.θ*math.pi/180) - 0.5*self.wc_r*
+                                      math.sin(self.θ*math.pi/180))/(0.5*lg_h_r*(db_r + 0.5*lg_v_r)))
+                hub_r = 1.2*nd*math.cos(self.θ*math.pi/180) - huc_r
+                vuc_r = 1.2*nd*math.sin(self.θ*math.pi/180) - vub_r
+                # 中部节点板
+                hub_c = 2.4*nd*math.cos(self.θ*math.pi/180)
 
-                # 灌浆料
-                v_con = round(((w - 2 * tst) * (d - 2 * tst) * lst - 2 * (ln + lx - th) * aj - 2 * lt * (
-                            aj + ac) / 2 - lc * ac) / 10 ** 9, 3)
-                wei_con = round(ρc * v_con, 3)
-                wei_total = round(wei_steel + wei_con, 3)
-                brb_out = [self.brb_num, tc, tst, th, wj, dj, wc, dc, w, d,
-                           ls, ln, lt, lx, lc, lst, wei_c, wei_j, wei_st, wei_steel, wei_con, wei_total]
-
-                if brb_out:
-                    self.brb_out_list.append(brb_out)
-        if not self.brb_out_list:
-            print("%s没有满足条件的解" % self.brb_num)
+        #         # 几个常数
+        #         ls = 100
+        #         ln = 100
+        #         th = 8
+        #         ρs = 7.85
+        #         ρc = 2.5
+        #
+        #         # 核心段长度
+        #         lc = self.l_brb - 2 * (ls + ln + lt + lx)
+        #         if lc < 0.5 * self.l_brb:
+        #             continue
+        #         # 套筒长度
+        #         lst = self.l_brb - 2 * th - 2 * ls
+        #
+        #         # 用钢量（吨）
+        #         wei_c = round(2 * ρs * lc * ac / 10 ** 9, 3)
+        #         wei_j = round(2 * ρs * (ls + ln + lt + lx) * aj / 10 ** 9, 3)
+        #         wei_st = round(ρs * ((w * d - (w - 2 * tst) * (d - 2 * tst)) * lst + 2 * w * d * th) / 10 ** 9, 3)
+        #         wei_steel = round(wei_c + wei_j + wei_st, 3)
+        #
+        #         # 灌浆料
+        #         v_con = round(((w - 2 * tst) * (d - 2 * tst) * lst - 2 * (ln + lx - th) * aj - 2 * lt * (
+        #                     aj + ac) / 2 - lc * ac) / 10 ** 9, 3)
+        #         wei_con = round(ρc * v_con, 3)
+        #         wei_total = round(wei_steel + wei_con, 3)
+        #         brb_out = [self.brb_num, tc, tst, th, wj, dj, wc, dc, w, d,
+        #                    ls, ln, lt, lx, lc, lst, wei_c, wei_j, wei_st, wei_steel, wei_con, wei_total]
+        #
+        #         if brb_out:
+        #             self.brb_out_list.append(brb_out)
+        # if not self.brb_out_list:
+        #     print("%s没有满足条件的解" % self.brb_num)
 
 
     def calculation_brb_only_all(self):
@@ -390,7 +452,7 @@ class Calculation:
         conn = sqlite3.connect(self.pro_dir)
         # conn = sqlite3.connect("data.db")
         cur = conn.cursor()
-        sql = "select * from input"
+        sql = "select * from input_story"
 
         sql_create = "create table if not exists output(id INTEGER primary key autoincrement, " \
                      "brb_num varchar(10),tc int, tst int, th int,wj int,dj int,wc int, dc int, w int, d int, " \
@@ -401,28 +463,45 @@ class Calculation:
         except Exception as ex:
             print(ex)
         cur.execute(sql)
-        brb_list = cur.fetchall()
+        story_list = cur.fetchall()
         cur.close()
         conn.close()
         brb_out_best_list = []
-        for brb_in in brb_list:
-            self.brb_num = brb_in[1]
-            self.brb_type = brb_in[2]
-            self.nby = brb_in[3]
-            self.l_brb = brb_in[4]
-            self.outlook = brb_in[5]
-            self.connect_form = brb_in[6]
-            self.joint_form = brb_in[7]
-            self.joint_material = brb_in[8]
-            self.core_form = brb_in[9]
-            self.core_material = brb_in[10]
-            self.w_lim = brb_in[11]
-            self.d_lim = brb_in[12]
-            self.tst_list = brb_in[13].split(',')
+        for story_in in story_list:
+            self.story_num = story_in[0]
+            self.story_hei = story_in[1]
+            self.nby = story_in[2]
+            self.force = story_in[5]
+            self.la = story_in[6]
+            self.l_brb = story_in[7]
+            self.θ = story_in[8]
+            self.ae = story_in[9]
+            self.beta = story_in[10]
+            self.w_lim = story_in[11]
+            self.d_lim = story_in[12]
+            self.outlook = story_in[13]
+            self.stiffness_match = story_in[14]
+            self.brb_type = story_in[15]
+            self.config_form = story_in[16]
+            self.joint_material = story_in[17]
+            self.core_material = story_in[18]
+            self.joint_form = story_in[19]
+            self.core_form = story_in[20]
+            self.connect_form = story_in[21]
+            self.embed_form = story_in[22]
+            self.wc_l = story_in[23]
+            self.ec_l = story_in[24]
+            self.wc_r = story_in[25]
+            self.ec_r = story_in[26]
+            self.db_low = story_in[27]
+            self.t_low = story_in[28]
+            self.db_up = story_in[29]
+            self.t_up = story_in[30]
+            self.tst_list = story_in[31].split(',')
             self.tst_list.pop()
-            self.tc_list = brb_in[14].split(',')
+            self.tc_list = story_in[32].split(',')
             self.tc_list.pop()
-            self.beta = brb_in[15]
+            self.axis = story_in[33]
 
             self.calculation_brb()
 
@@ -447,8 +526,18 @@ class Calculation:
                                          item[14],item[15],item[16],item[17],item[18],item[19],item[20],item[21]))
                 conn.commit()
 
-        cur.close()
-        conn.close()
+            cur.close()
+            conn.close()
+
+            conn = sqlite3.connect(self.pro_dir)
+            cur = conn.cursor()
+            sql = "select * from input_summary where 所在轴线=(?)"
+            cur.execute(sql, self.axis)
+            self.ele_bottom = cur.fetchone()[4]
+            self.gusset_material = cur.fetchone()[5]
+            self.size_c = cur.fetchone()[6]
+            self.tsf = cur.fetchone()[7]
+            self.wsf = cur.fetchone()[8]
 
     def calculation_brb_only_sel(self, brb_num):
         """计算选择项的结果"""
