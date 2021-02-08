@@ -1,0 +1,287 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Form</class>
+ <widget class="QWidget" name="Form">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>275</width>
+    <height>183</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>减震设计</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout_2">
+   <item>
+    <widget class="QGroupBox" name="groupBox">
+     <property name="title">
+      <string>添加框架</string>
+     </property>
+     <layout class="QVBoxLayout" name="verticalLayout">
+      <item>
+       <layout class="QGridLayout" name="gridLayout">
+        <item row="2" column="0">
+         <widget class="QLabel" name="label">
+          <property name="text">
+           <string>所在轴线：</string>
+          </property>
+         </widget>
+        </item>
+        <item row="2" column="1">
+         <widget class="QLineEdit" name="axis_le">
+          <property name="echoMode">
+           <enum>QLineEdit::Normal</enum>
+          </property>
+          <property name="placeholderText">
+           <string>横-横*纵(如：A-B*1)</string>
+          </property>
+          <property name="clearButtonEnabled">
+           <bool>false</bool>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="1">
+         <widget class="QComboBox" name="structure_type_cb">
+          <item>
+           <property name="text">
+            <string>钢筋混凝土结构</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>钢结构</string>
+           </property>
+          </item>
+         </widget>
+        </item>
+        <item row="0" column="0">
+         <widget class="QLabel" name="label_37">
+          <property name="text">
+           <string>结构类型：</string>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="1">
+         <widget class="QComboBox" name="damping_type_cb">
+          <item>
+           <property name="text">
+            <string>屈曲约束支撑</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>金属阻尼器</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>粘滞阻尼器</string>
+           </property>
+          </item>
+         </widget>
+        </item>
+        <item row="1" column="0">
+         <widget class="QLabel" name="label_4">
+          <property name="text">
+           <string>减震类型：</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </item>
+      <item>
+       <layout class="QHBoxLayout" name="horizontalLayout">
+        <item>
+         <widget class="QLabel" name="label_2">
+          <property name="text">
+           <string>跨距(mm)：</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLineEdit" name="span_le"/>
+        </item>
+        <item>
+         <widget class="QLabel" name="label_3">
+          <property name="text">
+           <string>底层标高(m)：</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QLineEdit" name="ele_bottom_le"/>
+        </item>
+       </layout>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="horizontalLayout_2">
+     <item>
+      <spacer name="horizontalSpacer">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>88</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QPushButton" name="ok_btn">
+       <property name="enabled">
+        <bool>false</bool>
+       </property>
+       <property name="text">
+        <string>确定</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="pushButton_2">
+       <property name="text">
+        <string>关闭</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
+ </widget>
+ <tabstops>
+  <tabstop>axis_le</tabstop>
+  <tabstop>span_le</tabstop>
+  <tabstop>ele_bottom_le</tabstop>
+  <tabstop>structure_type_cb</tabstop>
+  <tabstop>ok_btn</tabstop>
+  <tabstop>pushButton_2</tabstop>
+ </tabstops>
+ <resources/>
+ <connections>
+  <connection>
+   <sender>pushButton_2</sender>
+   <signal>clicked()</signal>
+   <receiver>Form</receiver>
+   <slot>close()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>222</x>
+     <y>157</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>38</x>
+     <y>145</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>ok_btn</sender>
+   <signal>clicked()</signal>
+   <receiver>Form</receiver>
+   <slot>confirm()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>152</x>
+     <y>165</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>153</x>
+     <y>193</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>span_le</sender>
+   <signal>editingFinished()</signal>
+   <receiver>Form</receiver>
+   <slot>ok_btn_enable()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>110</x>
+     <y>123</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>308</x>
+     <y>135</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>ele_bottom_le</sender>
+   <signal>editingFinished()</signal>
+   <receiver>Form</receiver>
+   <slot>ok_btn_enable()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>239</x>
+     <y>127</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>296</x>
+     <y>122</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>axis_le</sender>
+   <signal>editingFinished()</signal>
+   <receiver>Form</receiver>
+   <slot>ok_btn_enable()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>205</x>
+     <y>88</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>313</x>
+     <y>96</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>ok_btn</sender>
+   <signal>clicked()</signal>
+   <receiver>Form</receiver>
+   <slot>input_clear()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>126</x>
+     <y>160</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>120</x>
+     <y>186</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButton_2</sender>
+   <signal>clicked()</signal>
+   <receiver>Form</receiver>
+   <slot>input_clear()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>243</x>
+     <y>166</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>244</x>
+     <y>194</y>
+    </hint>
+   </hints>
+  </connection>
+ </connections>
+ <slots>
+  <slot>thickness_sel_show()</slot>
+  <slot>parameter_design()</slot>
+  <slot>confirm()</slot>
+  <slot>ok_btn_enable()</slot>
+  <slot>input_clear()</slot>
+ </slots>
+</ui>
