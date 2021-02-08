@@ -209,7 +209,7 @@
           <item>
            <widget class="QLabel" name="label_5">
             <property name="text">
-             <string>锚筋排数：</string>
+             <string>锚筋排数</string>
             </property>
            </widget>
           </item>
@@ -221,26 +221,9 @@
            </widget>
           </item>
           <item>
-           <spacer name="horizontalSpacer_5">
-            <property name="orientation">
-             <enum>Qt::Horizontal</enum>
-            </property>
-            <property name="sizeHint" stdset="0">
-             <size>
-              <width>88</width>
-              <height>20</height>
-             </size>
-            </property>
-           </spacer>
-          </item>
-         </layout>
-        </item>
-        <item>
-         <layout class="QHBoxLayout" name="horizontalLayout_4">
-          <item>
            <widget class="QLabel" name="label_6">
             <property name="text">
-             <string>锚板厚度：</string>
+             <string>锚板厚度</string>
             </property>
            </widget>
           </item>
@@ -251,6 +234,39 @@
             </property>
            </widget>
           </item>
+         </layout>
+        </item>
+        <item>
+         <layout class="QHBoxLayout" name="horizontalLayout_4">
+          <item>
+           <widget class="QLabel" name="label_7">
+            <property name="text">
+             <string>锚筋形状系数α</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QLineEdit" name="alpha_le">
+            <property name="minimumSize">
+             <size>
+              <width>40</width>
+              <height>0</height>
+             </size>
+            </property>
+            <property name="maximumSize">
+             <size>
+              <width>40</width>
+              <height>16777215</height>
+             </size>
+            </property>
+            <property name="layoutDirection">
+             <enum>Qt::LeftToRight</enum>
+            </property>
+            <property name="text">
+             <string>0.14</string>
+            </property>
+           </widget>
+          </item>
           <item>
            <spacer name="horizontalSpacer_4">
             <property name="orientation">
@@ -258,7 +274,7 @@
             </property>
             <property name="sizeHint" stdset="0">
              <size>
-              <width>88</width>
+              <width>40</width>
               <height>20</height>
              </size>
             </property>
@@ -269,16 +285,25 @@
         <item>
          <layout class="QHBoxLayout" name="horizontalLayout_5">
           <item>
-           <widget class="QLabel" name="label_7">
+           <widget class="QLabel" name="label_10">
             <property name="text">
-             <string>锚筋形状系数α：</string>
+             <string>锚板弯曲变形折减系数αb</string>
             </property>
            </widget>
           </item>
           <item>
-           <widget class="QLineEdit" name="alpha_le">
-            <property name="text">
-             <string>0.14</string>
+           <widget class="QLineEdit" name="ab">
+            <property name="minimumSize">
+             <size>
+              <width>40</width>
+              <height>0</height>
+             </size>
+            </property>
+            <property name="maximumSize">
+             <size>
+              <width>40</width>
+              <height>16777215</height>
+             </size>
             </property>
            </widget>
           </item>
@@ -302,12 +327,24 @@
           <item>
            <widget class="QLabel" name="label_8">
             <property name="text">
-             <string>锚筋层数影响系数ar：</string>
+             <string>锚筋层数影响系数αr</string>
             </property>
            </widget>
           </item>
           <item>
            <widget class="QLineEdit" name="ar_le">
+            <property name="minimumSize">
+             <size>
+              <width>40</width>
+              <height>0</height>
+             </size>
+            </property>
+            <property name="maximumSize">
+             <size>
+              <width>40</width>
+              <height>16777215</height>
+             </size>
+            </property>
             <property name="text">
              <string>0.85</string>
             </property>
@@ -330,10 +367,10 @@
         </item>
         <item>
          <layout class="QGridLayout" name="gridLayout">
-          <item row="0" column="0">
-           <widget class="QLabel" name="label_13">
+          <item row="0" column="3">
+           <widget class="QLineEdit" name="b1_le">
             <property name="text">
-             <string>b（mm）</string>
+             <string/>
             </property>
            </widget>
           </item>
@@ -344,17 +381,10 @@
             </property>
            </widget>
           </item>
-          <item row="0" column="2">
-           <widget class="QLabel" name="label_16">
+          <item row="1" column="2">
+           <widget class="QLabel" name="label_17">
             <property name="text">
-             <string>b1（mm）</string>
-            </property>
-           </widget>
-          </item>
-          <item row="0" column="3">
-           <widget class="QLineEdit" name="b1_le">
-            <property name="text">
-             <string/>
+             <string>c1（mm）</string>
             </property>
            </widget>
           </item>
@@ -372,13 +402,6 @@
             </property>
            </widget>
           </item>
-          <item row="1" column="2">
-           <widget class="QLabel" name="label_17">
-            <property name="text">
-             <string>c1（mm）</string>
-            </property>
-           </widget>
-          </item>
           <item row="1" column="3">
            <widget class="QLineEdit" name="c1_le">
             <property name="text">
@@ -393,10 +416,34 @@
             </property>
            </widget>
           </item>
+          <item row="0" column="2">
+           <widget class="QLabel" name="label_16">
+            <property name="text">
+             <string>b1（mm）</string>
+            </property>
+           </widget>
+          </item>
+          <item row="0" column="0">
+           <widget class="QLabel" name="label_13">
+            <property name="text">
+             <string>b（mm）</string>
+            </property>
+           </widget>
+          </item>
           <item row="2" column="1">
            <widget class="QLineEdit" name="B_le">
             <property name="text">
              <string/>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="3">
+           <widget class="QLineEdit" name="la_le"/>
+          </item>
+          <item row="2" column="2">
+           <widget class="QLabel" name="label_9">
+            <property name="text">
+             <string>la（mm）</string>
             </property>
            </widget>
           </item>
@@ -430,7 +477,7 @@
           <item row="0" column="2">
            <widget class="QCheckBox" name="bm_right_chkb">
             <property name="text">
-             <string>梁左</string>
+             <string>梁右</string>
             </property>
            </widget>
           </item>
@@ -478,6 +525,12 @@
          <height>350</height>
         </size>
        </property>
+       <property name="frameShape">
+        <enum>QFrame::Box</enum>
+       </property>
+       <property name="frameShadow">
+        <enum>QFrame::Sunken</enum>
+       </property>
        <property name="text">
         <string>TextLabel</string>
        </property>
@@ -520,8 +573,6 @@
  </widget>
  <tabstops>
   <tabstop>m_le</tabstop>
-  <tabstop>t_le</tabstop>
-  <tabstop>alpha_le</tabstop>
   <tabstop>ar_le</tabstop>
   <tabstop>b_le</tabstop>
   <tabstop>b1_le</tabstop>
@@ -591,8 +642,106 @@
     </hint>
    </hints>
   </connection>
+  <connection>
+   <sender>t_le</sender>
+   <signal>textChanged(QString)</signal>
+   <receiver>Form</receiver>
+   <slot>factor()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>195</x>
+     <y>175</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-18</x>
+     <y>158</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>rebar_dim_cb</sender>
+   <signal>currentIndexChanged(QString)</signal>
+   <receiver>Form</receiver>
+   <slot>factor()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>157</x>
+     <y>94</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-26</x>
+     <y>82</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>bm_material_cb</sender>
+   <signal>currentIndexChanged(QString)</signal>
+   <receiver>Form</receiver>
+   <slot>cal_la()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>133</x>
+     <y>138</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-24</x>
+     <y>129</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>col_material_cb</sender>
+   <signal>currentIndexChanged(QString)</signal>
+   <receiver>Form</receiver>
+   <slot>cal_la()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>168</x>
+     <y>141</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-14</x>
+     <y>121</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>rebar_material_cb</sender>
+   <signal>currentIndexChanged(QString)</signal>
+   <receiver>Form</receiver>
+   <slot>cal_la()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>136</x>
+     <y>67</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-24</x>
+     <y>56</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>rebar_dim_cb</sender>
+   <signal>currentIndexChanged(QString)</signal>
+   <receiver>Form</receiver>
+   <slot>cal_la()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>177</x>
+     <y>97</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-37</x>
+     <y>89</y>
+    </hint>
+   </hints>
+  </connection>
  </connections>
  <slots>
   <slot>apply()</slot>
+  <slot>factor()</slot>
+  <slot>cal_la()</slot>
  </slots>
 </ui>

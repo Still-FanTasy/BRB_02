@@ -11,7 +11,7 @@ class ThicknessSel(QWidget):
     def __init__(self,parent=None):
         super(ThicknessSel, self).__init__(parent)
         self.setWindowTitle("设计板厚选择")
-        self.setFixedSize(200,400)
+        self.setFixedSize(250,400)
         self.setupUI()
         # 绑定芯板板厚选择按钮点击信号到槽
         self.tc_btn_sel.clicked.connect(self.tc_selection)
@@ -27,7 +27,7 @@ class ThicknessSel(QWidget):
     def setupUI(self):
         # 创建芯板组布局
         qgbox_tc = QGroupBox("芯板设计板厚")
-        self.tc_list = [6,8,10,12,14,16,18,20,22,25,28,30,32,35,40,45,50]
+        self.tc_list = [6,8,10,12,14,16,18,20,22,25,28,30,32,35,40,45,50,55,60,65,70,75,80]
         self.tst_list = [6,8,10,12,14,16,18,20,22,25]
         # 创建套筒组布局
         qgbox_tst = QGroupBox("套筒设计板厚")

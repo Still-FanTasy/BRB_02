@@ -4,6 +4,7 @@ from Resource.UI_table_output_temp import Ui_Dialog
 import sys
 from PyQt5.QtCore import Qt
 
+
 class TableOutputTemp(QDialog, Ui_Dialog):
 
     def __init__(self):
@@ -11,6 +12,7 @@ class TableOutputTemp(QDialog, Ui_Dialog):
         self.setupUi(self)
         # 右上角只显示关闭按钮
         self.setWindowFlags(Qt.WindowCloseButtonHint)
+
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)

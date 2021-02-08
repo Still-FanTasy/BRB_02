@@ -44,7 +44,7 @@ class EmbedSteel(QWidget, Ui_Form):
         state_col_r = self.col_right_chkb.checkState()
 
         info_embed_steel = [steel_mat, web_type, stud_dim, bm_material, col_material, b1, b2, b3, t1, t2, t3, c, d,
-                            h1_l, h1_r, h2_l, h2_r, h_c, state_bm_l, state_bm_r, state_bm_c, state_col_l, state_col_r]
+                            h1_l, h2_l,h_c, h1_r, h2_r, state_bm_l, state_bm_r, state_bm_c, state_col_l, state_col_r]
         if "" in info_embed_steel:
             QMessageBox.information(self, "数据错误", "有参数未输入，\n请核对后重试！",
                                     QMessageBox.Ok)

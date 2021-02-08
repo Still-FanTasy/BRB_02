@@ -225,7 +225,8 @@ class BRBDesignWithGusset(QWidget, Ui_Form):
                        '节点板材料 varchar,' \
                        'C（mm） int,' \
                        'tsf（mm） int,' \
-                       'Wsf（mm） int)'
+                       'Wsf（mm） int,' \
+                       '开合效应 varchar)'
 
         sql_create_2 = 'create table if not exists input_story ' \
                        '(层号 integer primary key ,' \
@@ -260,7 +261,8 @@ class BRBDesignWithGusset(QWidget, Ui_Form):
                        'Db_up int,' \
                        't_up int,' \
                        'tc int,' \
-                       'tst int)'
+                       'tst int,' \
+                       '所在轴线 varchar not null)'
 
         sql_renum_1 = "UPDATE sqlite_sequence SET seq = 0 WHERE name = 'input_summary'"
         conn = sqlite3.connect(self.dir)
@@ -302,8 +304,7 @@ class BRBDesignWithGusset(QWidget, Ui_Form):
                        '梁右共用 int,' \
                        '梁中共用 int,' \
                        '柱左共用 int,' \
-                       '柱右共用 int,' \
-                       '所在轴线 varchar not null)'
+                       '柱右共用 int)'
 
         sql_create_4 = 'create table if not exists input_embed_rebar' \
                        '(层号 integer primary key,' \
@@ -403,6 +404,8 @@ class BRBDesignWithGusset(QWidget, Ui_Form):
         tst_list = self.tst_le.text()
         # 芯板设计板厚
         tc_list = self.tc_le.text()
+        # 是否考虑开合效应
+        frame_action = self.frame_action_cb.currentText()
 
         # 层号
         story_num = int(self.story_num_le.text())
@@ -464,10 +467,10 @@ class BRBDesignWithGusset(QWidget, Ui_Form):
 
         sql_query_1 = "select * from input_summary where 所在轴线 = (?)"
         sql_insert_1 = "insert into input_summary" \
-                       "(所在轴线,结构类型,跨距（mm）,底层标高（m）,节点板材料,C（mm）,tsf（mm）,Wsf（mm）) " \
-                       "values (?,?,?,?,?,?,?,?)"
+                       "(所在轴线,结构类型,跨距（mm）,底层标高（m）,节点板材料,C（mm）,tsf（mm）,Wsf（mm）,开合效应) " \
+                       "values (?,?,?,?,?,?,?,?,?)"
         sql_update_1 = "update input_summary set 结构类型 = (?),跨距（mm）= (?),底层标高（m）= (?),节点板材料,C（mm）= (?)," \
-                       "tsf（mm）= (?),Wsf（mm）= (?) where 所在轴线 = (?)"
+                       "tsf（mm）= (?),Wsf（mm）= (?) ,开合效应 = (?),where 所在轴线 = (?)"
         sql_query_2 = "select * from input_story where 层号 = (?)"
         sql_insert_2 = "insert into input_story " \
                        "(层号,层高（mm）,屈服承载力（kN）,屈服力上限（kN）,屈服力下限（kN）,支撑内力（kN）," \
@@ -504,9 +507,11 @@ class BRBDesignWithGusset(QWidget, Ui_Form):
         try:
             if story_num == 1:
                 if cur.fetchall():
-                    cur.execute(sql_update_1, (structure_type, span, ele_bottom, gusset_material, size_c, tf, wf, axis))
+                    cur.execute(sql_update_1, (structure_type, span, ele_bottom, gusset_material, size_c, tf, wf,
+                                               frame_action, axis))
                 else:
-                    cur.execute(sql_insert_1, (axis, structure_type, span, ele_bottom, gusset_material, size_c, tf, wf))
+                    cur.execute(sql_insert_1, (axis, structure_type, span, ele_bottom, gusset_material, size_c, tf,
+                                               wf, frame_action))
                 conn.commit()
         except Exception as e:
             print(e)
@@ -523,13 +528,13 @@ class BRBDesignWithGusset(QWidget, Ui_Form):
                 cur.execute(sql_update_2, (h_story, nby, nby_up, nby_low, force, self.la,self.l_brb, ae, beta,
                                            w_lim, d_lim,outlook, stiff_match, brb_type, config_form, joint_material,
                                            core_material,joint_form, core_form, connect_form, embed_form, wc_l, ec_l,
-                                           wc_r, ec_r,db_low, tf_low, db_up, tf_up,tc_list,tst_list,story_num))
+                                           wc_r, ec_r,db_low, tf_low, db_up, tf_up,tc_list, tst_list, story_num))
             else:
                 cur.execute(sql_insert_2, (story_num, h_story, nby, nby_up, nby_low, force, self.la, self.l_brb,
                                            ae, beta, w_lim,d_lim, outlook, stiff_match, brb_type, config_form,
                                            joint_material,core_material,joint_form, core_form, connect_form,
                                            embed_form, wc_l, ec_l,wc_r, ec_r, db_low, tf_low, db_up, tf_up,
-                                           tc_list,tst_list))
+                                           tc_list, tst_list))
             conn.commit()
         except Exception as e:
             print(e)

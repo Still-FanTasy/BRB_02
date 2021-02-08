@@ -277,7 +277,7 @@
           <item row="3" column="3">
            <widget class="QLineEdit" name="d_le">
             <property name="text">
-             <string>50</string>
+             <string>0</string>
             </property>
            </widget>
           </item>
@@ -385,7 +385,7 @@
           <item row="0" column="2">
            <widget class="QCheckBox" name="bm_right_chkb">
             <property name="text">
-             <string>梁左</string>
+             <string>梁右</string>
             </property>
            </widget>
           </item>

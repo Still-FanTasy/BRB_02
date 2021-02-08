@@ -54,4 +54,7 @@
    </hints>
   </connection>
  </connections>
+ <slots>
+  <slot>clearRecord()</slot>
+ </slots>
 </ui>

@@ -16,6 +16,7 @@ class NewProject(QWidget, Ui_Form):
     """新建项目类，继承相应ui文件的Ui_Form类"""
     # 创建信号，发射新建项目名称和项目所在路径
     signal = pyqtSignal(str,str,str)
+
     def __init__(self):
         super().__init__()
         self.setupUi(self)
@@ -31,6 +32,8 @@ class NewProject(QWidget, Ui_Form):
     def new_and_save(self):
         self.signal.emit(self.proj_name_le.text(), self.proj_type_cb.currentText(), self.path)
         self.close()
+        self.proj_name_le.clear()
+        self.save_to_le.clear()
 
 
 if __name__ == '__main__':

@@ -41,4 +41,26 @@ class ShowResult:
         self.model_output_temp.setHeaderData(20, Qt.Horizontal, '钢材总重量\n（ton）')
         self.model_output_temp.setHeaderData(21, Qt.Horizontal, '混凝土重量\n（ton）')
         self.model_output_temp.setHeaderData(22, Qt.Horizontal, 'BRB总重量\n（ton）')
+        self.model_output_temp.setHeaderData(23, Qt.Horizontal, 'BRB造价\n（元）')
 
+    def showOutputTempBRBConStory(self, view, dir):
+        db = QSqlDatabase.addDatabase("QSQLITE")
+        db.setDatabaseName(dir)
+        self.model_output_temp = QSqlTableModel()
+        self.model_output_temp.setTable('output_con_temp')
+        view.setModel(self.model_output_temp)
+        self.model_output_temp.select()
+        # 设置选择模式，整行选择
+        view.setSelectionBehavior(QAbstractItemView.SelectRows)
+        view.setColumnHidden(0, True)
+
+    def showOutputTempBRBStlStory(self, view, dir):
+        db = QSqlDatabase.addDatabase("QSQLITE")
+        db.setDatabaseName(dir)
+        self.model_output_temp = QSqlTableModel()
+        self.model_output_temp.setTable('output_steel_temp')
+        view.setModel(self.model_output_temp)
+        self.model_output_temp.select()
+        # 设置选择模式，整行选择
+        view.setSelectionBehavior(QAbstractItemView.SelectRows)
+        view.setColumnHidden(0, True)

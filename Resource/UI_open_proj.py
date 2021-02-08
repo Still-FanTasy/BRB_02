@@ -20,6 +20,7 @@ class Ui_Form(object):
         self.label_3.setObjectName("label_3")
         self.gridLayout.addWidget(self.label_3, 0, 0, 1, 1)
         self.proj_name_le = QtWidgets.QLineEdit(Form)
+        self.proj_name_le.setEnabled(False)
         self.proj_name_le.setObjectName("proj_name_le")
         self.gridLayout.addWidget(self.proj_name_le, 0, 1, 1, 1)
         self.label_2 = QtWidgets.QLabel(Form)
@@ -74,6 +75,7 @@ class Ui_Form(object):
         self.pushButton_3.clicked.connect(Form.close)
         self.ok_btn.clicked.connect(Form.open_project)
         self.ok_btn.clicked.connect(Form.close)
+        self.pushButton_3.clicked.connect(Form.input_clear)
         QtCore.QMetaObject.connectSlotsByName(Form)
 
     def retranslateUi(self, Form):

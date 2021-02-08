@@ -189,6 +189,7 @@ class Ui_brbDesign(object):
         self.t_sel_pb.clicked.connect(brbDesign.thickness_sel_show)
         self.calculate_pb.clicked.connect(brbDesign.append)
         self.calculate_pb_2.clicked.connect(brbDesign.close)
+        self.calculate_pb_2.clicked.connect(brbDesign.input_clear)
         QtCore.QMetaObject.connectSlotsByName(brbDesign)
         brbDesign.setTabOrder(self.num_le, self.nby_le)
         brbDesign.setTabOrder(self.nby_le, self.lenth_le)
@@ -209,7 +210,7 @@ class Ui_brbDesign(object):
         _translate = QtCore.QCoreApplication.translate
         brbDesign.setWindowTitle(_translate("brbDesign", "BRB设计(仅产品)"))
         self.label.setText(_translate("brbDesign", "BRB编号："))
-        self.calculate_pb.setText(_translate("brbDesign", "添加"))
+        self.calculate_pb.setText(_translate("brbDesign", "应用"))
         self.calculate_pb_2.setText(_translate("brbDesign", "关闭"))
         self.label_2.setText(_translate("brbDesign", "设计长度(mm)："))
         self.label_3.setText(_translate("brbDesign", "屈服承载力(kN)："))
