@@ -315,7 +315,7 @@ class Ui_Form(object):
         spacerItem = QtWidgets.QSpacerItem(40, 20, QtWidgets.QSizePolicy.Expanding, QtWidgets.QSizePolicy.Minimum)
         self.horizontalLayout_5.addItem(spacerItem)
         self.apply_btn = QtWidgets.QPushButton(Form)
-        self.apply_btn.setEnabled(False)
+        self.apply_btn.setEnabled(True)
         self.apply_btn.setObjectName("apply_btn")
         self.horizontalLayout_5.addWidget(self.apply_btn)
         self.pushButton_2 = QtWidgets.QPushButton(Form)
