@@ -27,7 +27,7 @@ from add_brb_story import AddBrbStory
 
 
 class MainWindow(QMainWindow):
-    edit_story_signal = pyqtSignal(str, str, str, str)
+    edit_story_signal = pyqtSignal(str, str, str, str, str)
     copy_story_signal = pyqtSignal(list)
 
     def __init__(self, parent=None):
@@ -98,7 +98,7 @@ class MainWindow(QMainWindow):
         self.edit_brb_design.edit_brb_signal.connect(self.updateBRBinput)
         # 编辑楼层信号
         self.edit_story_signal.connect(self.edit_brb_story.pro_info)
-        self.edit_brb_story.edit_story_signal.connect(self.updateBRBinput)
+        self.edit_brb_story.edit_story_signal.connect(self.openProject)
         self.edit_brb_story.nby_cal_signal.connect(self.nby_cal_edit)
         # 复制楼层信号
         self.copy_story_signal.connect(self.damping_design.brb_story.pro_info)
@@ -450,8 +450,8 @@ class MainWindow(QMainWindow):
         group_output.setLayout(qvbox_output)
         # 添加Tab控件
         self.tab.addTab(self.splitter, lis[0])
-        self.tab.setCurrentIndex(self.index)
-        self.index += 1
+        # self.tab.setCurrentIndex(self.index)
+        # self.index += 1
 
     def showBRBStoryInput(self, num, table):
         """将BRB楼层显示到树形菜单，并显示到表格视图中"""
@@ -515,9 +515,12 @@ class MainWindow(QMainWindow):
         # 隐藏第一列
         self.table_view_output.setColumnHidden(0, True)
 
-    def openProject(self, name, type, path):
+    def openProject(self, name, type, path, tab_sel=0):
+        self.tree.clear()
+        self.tab.clear()
         self.name = name
         self.pro_type = type
+        self.path = path
         self.dir = path + "/data.db"
         conn = sqlite3.connect(self.dir)
         cur = conn.cursor()
@@ -591,28 +594,7 @@ class MainWindow(QMainWindow):
             finally:
                 cur.close()
                 conn.close()
-    # def deleteInputItem(self):
-    #     # 删除输入项
-    #     row_sel = self.table_view_input.selectionModel().selectedRows()  # 获取被选中行
-    #     curIndex = self.table_view_input.currentIndex()
-    #     # if curIndex.row() == -1:
-    #     #     return
-    #     if row_sel:
-    #         self.model_input.removeRow(curIndex.row())
-    #         self.model_output.removeRow(curIndex.row())
-    #     # item = self.tree.currentItem()
-    #     # itemName = item.text(0)
-    #     # print(itemName)
-    #     # parItem = item.parent()
-    #     # parItem.removeChild(item)
-    #     # curRec = self.model_input.record(curIndex.row())
-        # itemName = curRec.value("BRB编号")
-    # def deleteOutputItem(self):
-    #     # 删除输出项
-    #     curIndex = self.table_view_output.currentIndex()
-    #     if curIndex.row() == -1:
-    #         return
-    #     self.model_output.removeRow(curIndex.row())
+        self.tab.setCurrentIndex(tab_sel)
 
     def getFieldNames(self):  ##获取所有字段名称
         emptyRec = self.model_input.record()  # 获取空记录，只有字段名
@@ -935,7 +917,7 @@ class MainWindow(QMainWindow):
                     cur.execute("select 结构类型 from structure_summary where 所在轴线=(?)", [axis])
                     structure_type = cur.fetchone()[0]
 
-                    self.edit_story_signal.emit(table, axis, self.dir, structure_type)
+                    self.edit_story_signal.emit(table, axis, self.path, structure_type, self.name)
 
                     if structure_type == "钢结构":
                         self.edit_brb_story.apply_btn.setEnabled(True)
@@ -1306,6 +1288,7 @@ class MainWindow(QMainWindow):
     def updateFrameInput(self):
         """编辑树节点，更新输入视图"""
         self.tree.clear()
+
 
 
 

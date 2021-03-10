@@ -11,7 +11,7 @@ from thickness_sel import ThicknessSel
 
 class EditBrbStory(QWidget, Ui_Form):
     nby_cal_signal = pyqtSignal(list)
-    edit_story_signal = pyqtSignal(str)
+    edit_story_signal = pyqtSignal(str, str, str)
 
     def __init__(self):
         super(EditBrbStory, self).__init__()
@@ -30,11 +30,13 @@ class EditBrbStory(QWidget, Ui_Form):
         self.joint_form_cb.currentIndexChanged.connect(self.core_form_setting)
         self.stiffness_match_cb.currentIndexChanged.connect(self.stiffness_setting)
 
-    def pro_info(self, table, axis, dir, stru):
+    def pro_info(self, table, axis, path, stru, name):
         self.table_input = table
         self.axis = axis
-        self.dir = dir
+        self.path = path
+        self.dir = path + "/data.db"
         self.structure_type =stru
+        self.name = name
 
     def nby_limit_display(self):
         stiff_match = self.stiffness_match_cb.currentText()
@@ -400,9 +402,9 @@ class EditBrbStory(QWidget, Ui_Form):
                     cur.close()
                     conn.close()
 
-            self.edit_story_signal.emit(self.table_input)
+            self.edit_story_signal.emit(self.name, self.structure_type, self.path)
             self.close()
-            self.apply_btn.setEnabled(False)
+            # self.apply_btn.setEnabled(False)
 
 
 if __name__ == "__main__":
