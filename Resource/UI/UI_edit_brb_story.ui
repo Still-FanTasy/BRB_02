@@ -730,7 +730,7 @@
      <item>
       <widget class="QPushButton" name="apply_btn">
        <property name="enabled">
-        <bool>false</bool>
+        <bool>true</bool>
        </property>
        <property name="text">
         <string>应用</string>
