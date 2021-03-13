@@ -1285,13 +1285,6 @@ class MainWindow(QMainWindow):
         self.info_win.clear()
         self.info_win.append(info)
 
-    def updateFrameInput(self):
-        """编辑树节点，更新输入视图"""
-        self.tree.clear()
-
-
-
-
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
