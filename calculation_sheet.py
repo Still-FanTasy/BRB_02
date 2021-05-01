@@ -259,7 +259,8 @@ class CalculationSheet(QWidget, Ui_Form):
         frame_lis = cur.fetchall()
         with open(self.path + '/03节点板焊缝强度验算.txt', 'w') as f:
             f.write("节点板焊缝强度验算\n\n")
-            f.write("*采用均力法计算每条焊缝受力\n")
+            f.write("*节点板材料采用%s"%(self.gusset_mat))
+            f.write("\n*采用均力法计算每条焊缝受力\n")
             f.write("角部竖向焊缝拉力：Huc=1.2Nd·ec·sinθ/(eb+0.5·Lv)\n")
             f.write("角部水平焊缝拉力：Vub=1.2Nd{eb[(eb+0.5·Lv)cosθ-ec·sinθ]/[0.5Lh(eb+0.5Lv)]}\n")
             f.write("角部水平焊缝剪力：Hub=1.2Nd·cosθ-Huc\n")
@@ -268,15 +269,15 @@ class CalculationSheet(QWidget, Ui_Form):
             f.write("其中：\n")
             f.write("\0\0\0\tNd为设计荷载，当支撑为耗能型时取1.5倍屈服承载力，\n\0\0\0\t当支撑为承载型时取1倍屈服承载力\n")
             f.write("\0\0\0\teb为0.5倍梁高，ec为0.5倍柱宽，θ为支撑角度\n")
-            f.write("\0\0\0\tLh为水平焊缝长度，Lv为竖向焊缝长度\n")
+            f.write("\0\0\0\tLw为焊缝长度，其中Lh为水平焊缝长度，Lv为竖向焊缝长度\n")
         for frame in frame_lis:
             axis = frame[1]
             structure_type = frame[2]
             span = frame[4]
             with open(self.path + '/03节点板焊缝强度验算.txt', 'a') as f:
                 f.write("\n框架" + axis)
-                f.write("\n\t层号\t节点位置\t焊缝方向\t拉力（kN）\t剪力（kN）\t拉应力（Mpa）\t剪应力（Mpa）"
-                        "\t折算应力（Mpa）\t校核")
+                f.write("\n\t层号\0\0节点位置\0\0θ(°)\0\0tj(mm)\teb(mm)\tec(mm)\t焊缝方向\0\0Lw(mm)\0\0拉力(kN)\0\0剪力(kN)"
+                        "\0\0拉应力(Mpa)\0\0剪应力(Mpa)\0\0折算应力(Mpa)\0\0校核")
             table_input = "input_" + '_'.join(re.split('[-*]', axis))
             if structure_type == "钢筋混凝土结构":
                 table_output = "con_output_" + '_'.join(re.split('[-*]', axis))
@@ -330,6 +331,8 @@ class CalculationSheet(QWidget, Ui_Form):
                 else:
                     θ = math.atan(h_ / s_)
 
+                θ_ = round(θ*180/math.pi)
+
                 if config_form == '人字':
                     db_l = db_low / 2
                     db_r = db_low / 2
@@ -349,26 +352,26 @@ class CalculationSheet(QWidget, Ui_Form):
 
                 # 左角部节点板按均力法计算焊缝受力
                 huc_l = 1.2 * nd * 1 / 2 * wc_l * math.sin(θ) / (db_l + 0.5 * lgv_l)
-                huc_l = round(huc_l, 2)
+                huc_l = round(huc_l)
                 vub_l = 1.2 * nd * (db_l * ((db_l + 0.5 * lgv_l) * math.cos(θ) - 0.5 * wc_l * math.sin(θ)) /
                                     (0.5 * lgh_l * (db_l + 0.5 * lgv_l)))
-                vub_l = round(vub_l, 2)
+                vub_l = round(vub_l)
                 hub_l = 1.2 * nd * math.cos(θ) - huc_l
-                hub_l = round(hub_l, 2)
+                hub_l = round(hub_l)
                 vuc_l = 1.2 * nd * math.sin(θ) - vub_l
-                vuc_l = round(vuc_l, 2)
+                vuc_l = round(vuc_l)
                 σ_h_l = vub_l * 1000 / lgh_l / tc
-                σ_h_l = round(σ_h_l, 2)
+                σ_h_l = round(σ_h_l)
                 σ_v_l = huc_l * 1000 / lgv_l / tc
-                σ_v_l = round(σ_v_l, 2)
+                σ_v_l = round(σ_v_l)
                 τ_h_l = hub_l * 1000 / lgh_l / tc
-                τ_h_l = round(τ_h_l, 2)
+                τ_h_l = round(τ_h_l)
                 τ_v_l = vuc_l * 1000 / lgv_l / tc
-                τ_v_l = round(τ_v_l, 2)
+                τ_v_l = round(τ_v_l)
                 cs_h_l = math.sqrt(σ_h_l ** 2 + 3 * τ_h_l ** 2)
-                cs_h_l = round(cs_h_l, 2)
+                cs_h_l = round(cs_h_l)
                 cs_v_l = math.sqrt(σ_v_l ** 2 + 3 * τ_v_l ** 2)
-                cs_v_l = round(cs_v_l, 2)
+                cs_v_l = round(cs_v_l)
                 # 左角部水平焊缝校核
                 if σ_h_l <= 1.02*ft and τ_h_l <= 1.02*fv and cs_h_l <= 1.02*ft:
                     check_h_l = "Yes"
@@ -381,33 +384,36 @@ class CalculationSheet(QWidget, Ui_Form):
                     check_v_l = "No"
 
                 with open(self.path + '/03节点板焊缝强度验算.txt', 'a') as f:
-                    f.write("\n\t" + str(story_num) + "层\t左角部\t\t水平\t\t" + str(vub_l) + "\t\t" + str(hub_l) +
-                            "\t\t" + str(σ_h_l) + "\t\t" + str(τ_h_l) + "\t\t" + str(cs_h_l) + "\t\t" + check_h_l)
-                    f.write("\n\0\0\0\t\0\0\0\0\0\0\t\t\t竖向\t\t" + str(huc_l) + "\t\t" + str(vuc_l) +
-                            "\t\t" + str(σ_v_l) + "\t\t" + str(τ_v_l) + "\t\t" + str(cs_v_l) + "\t\t" + check_v_l)
-                
+                    f.write("\n\t" + str(story_num) + "层\t左角部\0\0\0" + str(θ_) + "\t" + str(tc) + "\t" +
+                            str(db_l) + "\t" + str(wc_l/2) + "\t水平\t\0\0" + str(lgh_l) + "\t\0\0" + str(vub_l) +
+                            "\t\0\0\0\0" + str(hub_l) + "\0\t" + str(σ_h_l) + "\t\0\0\0" + str(τ_h_l) + "\t\t" +
+                            str(cs_h_l) + "\t\t" + check_h_l)
+                    f.write("\n\0\0\0\0\0\0\0\0\0\t\t\t\t\t" + "\t竖向\t\0\0" + str(lgv_l) + "\t\0\0" + str(huc_l) +
+                            "\t\0\0\0\0" + str(vuc_l) + "\0\t" + str(σ_v_l) + "\t\0\0\0" + str(τ_v_l) + "\t\t" +
+                            str(cs_v_l) + "\t\t" + check_v_l)
+
                 # 右角部节点板按均力法计算焊缝受力
                 huc_r = 1.2 * nd * 1 / 2 * wc_r * math.sin(θ) / (db_r + 0.5 * lgv_r)
-                huc_r = round(huc_r, 2)
+                huc_r = round(huc_r)
                 vub_r = 1.2 * nd * (db_r * ((db_r + 0.5 * lgv_r) * math.cos(θ) - 0.5 * wc_r * math.sin(θ)) /
                                     (0.5 * lgh_r * (db_r + 0.5 * lgv_r)))
-                vub_r = round(vub_r, 2)
+                vub_r = round(vub_r)
                 hub_r = 1.2 * nd * math.cos(θ) - huc_r
-                hub_r = round(hub_r, 2)
+                hub_r = round(hub_r)
                 vuc_r = 1.2 * nd * math.sin(θ) - vub_r
-                vuc_r = round(vuc_r, 2)
+                vuc_r = round(vuc_r)
                 σ_h_r = vub_r * 1000 / lgh_r / tc
-                σ_h_r = round(σ_h_r, 2)
+                σ_h_r = round(σ_h_r,)
                 σ_v_r = huc_r * 1000 / lgv_r / tc
-                σ_v_r = round(σ_v_r, 2)
+                σ_v_r = round(σ_v_r)
                 τ_h_r = hub_r * 1000 / lgh_r / tc
-                τ_h_r = round(τ_h_r, 2)
+                τ_h_r = round(τ_h_r)
                 τ_v_r = vuc_r * 1000 / lgv_r / tc
-                τ_v_r = round(τ_v_r, 2)
+                τ_v_r = round(τ_v_r)
                 cs_h_r = math.sqrt(σ_h_r ** 2 + 3 * τ_h_r ** 2)
-                cs_h_r = round(cs_h_r, 2)
+                cs_h_r = round(cs_h_r)
                 cs_v_r = math.sqrt(σ_v_r ** 2 + 3 * τ_v_r ** 2)
-                cs_v_r = round(cs_v_r, 2)
+                cs_v_r = round(cs_v_r)
                 # 右角部水平焊缝校核
                 if σ_h_r <= 1.02*ft and τ_h_r <= 1.02*fv and cs_h_r <= 1.02*ft:
                     check_h_r = "Yes"
@@ -420,23 +426,26 @@ class CalculationSheet(QWidget, Ui_Form):
                     check_v_r = "No"
 
                 with open(self.path + '/03节点板焊缝强度验算.txt', 'a') as f:
-                    f.write("\n\0\0\0\t\t右角部\t\t水平\t\t" + str(vub_r) + "\t\t" + str(hub_r) +
-                            "\t\t" + str(σ_h_r) + "\t\t" + str(τ_h_r) + "\t\t" + str(cs_h_r) + "\t\t" + check_h_r)
-                    f.write("\n\0\0\0\t\0\0\0\0\0\0\t\t\t竖向\t\t" + str(huc_r) + "\t\t" + str(vuc_r) +
-                            "\t\t" + str(σ_v_r) + "\t\t" + str(τ_v_r) + "\t\t" + str(cs_v_r) + "\t\t" + check_v_r)
+                    f.write("\n\t\t右角部\0\0\0" + str(θ_) + "\t" + str(tc) + "\t" + str(db_r) + "\t" + str(wc_r/2) +
+                            "\t水平\t\0\0" + str(lgh_r) + "\t\0\0" + str(vub_r) + "\t\0\0\0\0" + str(hub_r) +
+                            "\0\t" + str(σ_h_r) + "\t\0\0\0" + str(τ_h_r) + "\t\t" + str(cs_h_r) + "\t\t" + check_h_r)
+                    f.write("\n\0\0\0\0\0\0\0\0\0\t\t\t\t\t" + "\t竖向\t\0\0" + str(lgv_r) + "\t\0\0" + str(huc_r) +
+                            "\t\0\0\0\0" + str(vuc_r) + "\0\t" + str(σ_v_r) + "\t\0\0\0" + str(τ_v_r) + "\t\t" +
+                            str(cs_v_r) + "\t\t" + check_v_r)
 
                 # 中部节点板按均力法计算焊缝受力
                 if config_form == "人字" or config_form == "V字":
-                    hub_c = round(2.4 * nd * math.cos(θ), 2)
-                    τ_h_c = round(hub_c * 1000 / lgh_c / tc, 2)
+                    hub_c = round(2.4 * nd * math.cos(θ))
+                    τ_h_c = round(hub_c * 1000 / lgh_c / tc)
                     # 中部水平焊缝校核
                     if τ_h_c <= 1.02*fv:
                         check_c = "Yes"
                     else:
                         check_c = "No"
                     with open(self.path + '/03节点板焊缝强度验算.txt', 'a') as f:
-                        f.write("\n\0\0\0\t\t中部\t\t水平\t\t" + "--" + "\t\t" + str(hub_c) +
-                                "\t\t" + "--" + "\t\t" + str(τ_h_c) + "\t\t" + "--" + "\t\t" + check_c)
+                        f.write("\n\t\t中部\t" + str(θ_) + "\t" + str(tc) + "\t" + str(db_c) + "\t" +
+                                "--" + "\t水平\t\0\0" + str(lgh_c) + "\t\0\0" + "--" + "\t\0\0\0\0" + str(hub_c) +
+                                "\0\t" + "--" + "\t\0\0\0" + str(τ_h_c) + "\t\t" + "--" + "\t\t" + check_c)
 
         cur.close()
         conn.close()

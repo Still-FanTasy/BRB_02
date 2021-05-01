@@ -696,11 +696,12 @@ class DrawBrbStory(QWidget):
             wj = int(sheet_content.cell(r+1, 10).value)
             dj = int(sheet_content.cell(r+1, 11).value)
             loc = sheet_content.cell(r+1, 12).value
+            gusset_count = int(sheet_content.cell(r+1, 13).value)
 
             self.cad.ActiveDocument.Activelayer = self.text
             # 写入CAD表的内容
             data = [jdbNum, str(tg), str(tsf), str(wsf), str(lgh), str(lgv), str(lsfh), str(lsfv),
-                    str(l_rib), joint, '1']
+                    str(l_rib), joint, gusset_count]
 
             self.draw_gussetTable(row_count, i, data)
             i += 1

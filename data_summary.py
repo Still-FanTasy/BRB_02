@@ -168,9 +168,11 @@ class DataSummarize(QWidget, Ui_Form):
             for l in range(len(steel_output_lis)):
                 if "steel_output" in steel_output_lis[l]:
                     if l == 0:
-                        cur.execute("create table steel_output_summary as select * from " + steel_output_lis[l])
+                        cur.execute("create table steel_output_summary as select *,(?) as 框架数 from " +
+                                    steel_output_lis[l], [frame_count[l]])
                     else:
-                        cur.execute("insert into steel_output_summary select * from " + steel_output_lis[l])
+                        cur.execute("insert into steel_output_summary select *,(?) as 框架数 from " +
+                                    steel_output_lis[l], [frame_count[l]])
                         conn.commit()
             # 合并统计同类数据
             if con_output_lis:
@@ -291,8 +293,8 @@ class DataSummarize(QWidget, Ui_Form):
                     brb_con_table.setItem(n, 18, item_ln)
                     brb_con_table.setItem(n, 19, item_lx)
                     brb_con_table.setItem(n, 20, item_lt)
-                    brb_con_table.setItem(n, 21, item_lst)
-                    brb_con_table.setItem(n, 22, item_lc)
+                    brb_con_table.setItem(n, 21, item_lc)
+                    brb_con_table.setItem(n, 22, item_lst)
                     brb_con_table.setItem(n, 23, item_wei_stl)
                     brb_con_table.setItem(n, 24, item_wei_con)
                     brb_con_table.setItem(n, 25, item_wei_tol)
@@ -737,8 +739,8 @@ class DataSummarize(QWidget, Ui_Form):
                     brb_stl_table.setItem(q, 18, item_ln)
                     brb_stl_table.setItem(q, 19, item_lx)
                     brb_stl_table.setItem(q, 20, item_lt)
-                    brb_stl_table.setItem(q, 21, item_lst)
-                    brb_stl_table.setItem(q, 22, item_lc)
+                    brb_stl_table.setItem(q, 21, item_lc)
+                    brb_stl_table.setItem(q, 22, item_lst)
                     brb_stl_table.setItem(q, 23, item_wei_stl)
                     brb_stl_table.setItem(q, 24, item_wei_con)
                     brb_stl_table.setItem(q, 25, item_wei_tol)

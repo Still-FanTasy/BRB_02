@@ -44,16 +44,32 @@ class Calculation:
 
     def unit_price(self, mat):
         """材料单价"""
-        price_235 = int(self.ds.steel_table.item(0, 2).text())
-        price_345 = int(self.ds.steel_table.item(1, 2).text())
-        price_100 = int(self.ds.steel_table.item(2, 2).text())
-        price_160 = int(self.ds.steel_table.item(3, 2).text())
-        price_225 = int(self.ds.steel_table.item(4, 2).text())
-        price_400 = int(self.ds.steel_table.item(5, 2).text())
-        price_filler = int(self.ds.other_table.item(0, 2).text())
-        price_paint = int(self.ds.other_table.item(1, 2).text())
-        price_stud = int(self.ds.other_table.item(2, 2).text())
-        price_iso = int(self.ds.other_table.item(3, 2).text())
+        conn = sqlite3.connect("./Resource/UI/design_summary.db")
+        cur = conn.cursor()
+        cur.execute("select * from design_summary")
+        ds = cur.fetchone()
+        cur.close()
+        conn.close()
+        # price_235 = int(self.ds.steel_table.item(0, 2).text())
+        price_235 = ds[23]
+        # price_345 = int(self.ds.steel_table.item(1, 2).text())
+        price_345 = ds[24]
+        # price_100 = int(self.ds.steel_table.item(2, 2).text())
+        price_100 = ds[25]
+        # price_160 = int(self.ds.steel_table.item(3, 2).text())
+        price_160 = ds[26]
+        # price_225 = int(self.ds.steel_table.item(4, 2).text())
+        price_225 = ds[27]
+        # price_400 = int(self.ds.steel_table.item(5, 2).text())
+        price_400 = ds[28]
+        # price_filler = int(self.ds.other_table.item(0, 2).text())
+        price_filler = ds[29]
+        # price_paint = int(self.ds.other_table.item(1, 2).text())
+        price_paint = ds[30]
+        # price_stud = int(self.ds.other_table.item(2, 2).text())
+        price_stud = ds[31]
+        # price_iso = int(self.ds.other_table.item(3, 2).text())
+        price_iso = ds[32]
         if mat == "Q235":
             up = price_235
         elif mat == "Q345":
