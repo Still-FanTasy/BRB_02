@@ -23,7 +23,7 @@ from data_select import DataSelect
 from drawBrbStory import DrawBrbStory
 from calculation_sheet import CalculationSheet
 from edit_brb_design import EditBRBDesign
-from add_brb_story import AddBrbStory
+from import_excel import ImportExcel
 
 
 class MainWindow(QMainWindow):
@@ -50,6 +50,7 @@ class MainWindow(QMainWindow):
         self.data_sel = DataSelect()
         self.drawings = DrawBrbStory()
         self.cal_sheet = CalculationSheet()
+        self.import_excel = ImportExcel()
         # 设置新建项目对话框模态
         self.np.setWindowModality(Qt.ApplicationModal)
         # 绑定新建项目类信号与新建树形菜单槽函数和新建数据库槽函数
@@ -62,6 +63,7 @@ class MainWindow(QMainWindow):
         self.np.signal.connect(self.drawings.get_dir)
         self.np.signal.connect(self.cal_sheet.get_dir)
         self.np.signal.connect(self.edit_brb_design.get_dir)
+        self.np.signal.connect(self.import_excel.get_dir)
         # self.np.signal.connect(self.design_summary.get_dir)
         # 新建brb对话框apply按钮点击信号连接相应槽函数
         self.brb_design_only.new_brb_signal.connect(self.showBRBOnlyInput)
@@ -78,6 +80,8 @@ class MainWindow(QMainWindow):
         self.open.open_signal.connect(self.drawings.get_dir)
         self.open.open_signal.connect(self.cal_sheet.get_dir)
         self.open.open_signal.connect(self.edit_brb_design.get_dir)
+        # 导入excel对话框确定按钮点击信号连接相应槽函数
+        self.import_excel.import_signal.connect(self.openProject)
         # self.open.open_signal.connect(self.design_summary.get_dir)
         # 临时结果对话框确定按钮点击信号连接相应槽函数
         self.tab_out_temp.ok_btn.clicked.connect(self.updateOutputTable)
@@ -102,7 +106,6 @@ class MainWindow(QMainWindow):
         self.edit_brb_story.nby_cal_signal.connect(self.nby_cal_edit)
         # 复制楼层信号
         self.copy_story_signal.connect(self.damping_design.brb_story.pro_info)
-        
 
     def setupUi(self, mainWindow):
         self.menubar = mainWindow.menuBar()
@@ -118,6 +121,7 @@ class MainWindow(QMainWindow):
 
         self.menu_file.addAction(self.newAct)
         self.menu_file.addAction(self.openAct)
+        self.menu_file.addAction("导入excel")
         self.menu_file.addAction("关闭项目")
         # self.menu_file.addAction("管理项目")
         # self.menu_file.addAction(self.saveasAct)
@@ -253,6 +257,8 @@ class MainWindow(QMainWindow):
         elif action.text() == "打开项目":
             # 弹出打开项目对话框
             self.open.show()
+        elif action.text() == "导入excel":
+            self.import_excel.show()
         elif action.text() == "关闭项目":
             self.close_project()
         elif action.text() == "保存":
@@ -917,12 +923,13 @@ class MainWindow(QMainWindow):
                     cur.execute("select 结构类型 from structure_summary where 所在轴线=(?)", [axis])
                     structure_type = cur.fetchone()[0]
 
-                    self.edit_story_signal.emit(table, axis, self.path, structure_type, self.name)
-
                     if structure_type == "钢结构":
                         self.edit_brb_story.apply_btn.setEnabled(True)
                         self.edit_brb_story.parameter_design_pb.setEnabled(False)
                         self.edit_brb_story.embed_form_cb.setEnabled(False)
+
+                    self.edit_brb_story.stiffness_match_cb.setCurrentText(story_info[19])
+                    self.edit_story_signal.emit(table, axis, self.path, structure_type, self.name)
 
                     self.edit_brb_story.story_num_le.setText(str(story_info[0]))
                     self.edit_brb_story.h_stroy_le.setText(str(story_info[1]))
@@ -947,7 +954,7 @@ class MainWindow(QMainWindow):
                         self.edit_brb_story.dlim_le.setText(str(story_info[16]))
                     self.edit_brb_story.embed_form_cb.setCurrentText(story_info[17])
                     self.edit_brb_story.outlook_cb.setCurrentText(story_info[18])
-                    self.edit_brb_story.stiffness_match_cb.setCurrentText(story_info[19])
+
                     self.edit_brb_story.brb_type_cb.setCurrentText(story_info[20])
                     self.edit_brb_story.config_form_cb.setCurrentText(story_info[21])
                     self.edit_brb_story.joint_material_cb.setCurrentText(story_info[22])
@@ -960,6 +967,7 @@ class MainWindow(QMainWindow):
                     self.edit_brb_story.nby_low_le.setText(str(story_info[30]))
                     self.edit_brb_story.nby_up_le.setText(str(story_info[31]))
                     self.edit_brb_story.show()
+
             cur.close()
             conn.close()
 
@@ -1046,8 +1054,6 @@ class MainWindow(QMainWindow):
                     conn.commit()
             cur.close()
             conn.close()
-                    # self.updateBRBinput(table_input)
-                    # self.showBRBOutput(table_output)
 
     def nby_cal_edit(self, lis):
         h = lis[0]
@@ -1069,7 +1075,7 @@ class MainWindow(QMainWindow):
         conn = sqlite3.connect(self.dir)
         cur = conn.cursor()
         cur.execute("select 跨距（mm） from structure_summary where 所在轴线=(?)", [axis])
-        s= cur.fetchone()[0]
+        s = cur.fetchone()[0]
         cur.close()
         conn.close()
 

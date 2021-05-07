@@ -23,7 +23,7 @@ class DataSummarize(QWidget, Ui_Form):
         # cur.execute("select name from sqlite_master where type = 'table'")
         # table_list = cur.fetchall()
         # for name_list in table_list:
-        #     for table_name in name_list:
+        # for table_name in name_list:
         if pro_type == "BRB设计（仅产品）":
             cur.execute("select BRB编号,屈服承载力（kN）,长度（mm）,外观形状,接头形式,接头材料,芯板形式,芯板材料,"
                         "tc,tst,th, w, d, wj, dj, wc, dc, ls, ln, lt, lx, lc, lst, "

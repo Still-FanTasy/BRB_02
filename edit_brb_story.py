@@ -1,3 +1,4 @@
+import re
 import sqlite3
 import sys
 
@@ -35,7 +36,7 @@ class EditBrbStory(QWidget, Ui_Form):
         self.axis = axis
         self.path = path
         self.dir = path + "/data.db"
-        self.structure_type =stru
+        self.structure_type = stru
         self.name = name
 
     def nby_limit_display(self):

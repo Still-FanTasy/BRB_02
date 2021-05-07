@@ -316,15 +316,6 @@ class AddBrbStory(QWidget, Ui_Form):
                     if cur.fetchone():
                         QMessageBox.information(self, "提示", "楼层已存在！", QMessageBox.Ok)
                         return
-                        # cur.execute(sql_update_brb_story, (input_story[1], input_story[2], input_story[3], input_story[4],
-                        #                                    input_story[5], input_story[6], input_story[7], input_story[8],
-                        #                                    input_story[9], input_story[10], input_story[11],
-                        #                                    input_story[12], input_story[13], input_story[14], input_story[15],
-                        #                                    input_story[16], input_story[17], input_story[18], input_story[19],
-                        #                                    input_story[20], input_story[21], input_story[22], input_story[23],
-                        #                                    input_story[24], input_story[25], input_story[26], input_story[27],
-                        #                                    input_story[28], self.axis, input_story[29], input_story[30],
-                        #                                    input_story[0]))
                     else:
                         cur.execute(sql_insert_brb_story, (input_story[0], input_story[1], input_story[2], input_story[3],
                                                            input_story[4], input_story[5], input_story[6], input_story[7],
