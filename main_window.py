@@ -308,8 +308,16 @@ class MainWindow(QMainWindow):
                 self.cal_brb.calculation_brb_only_all()
                 self.showBRBOutput('output_brb')
             else:
-                pass
-
+                # 获得当前选定项
+                item = self.tree.currentItem()
+                if item:
+                    if "框架" in item.text(0):
+                        axis = item.text(0)[2:]
+                        self.table_input = "input_" + '_'.join(re.split('[-*]', axis))  # 正则表达式分隔轴线号
+                        self.cal_brb_story.calculation_all(self.table_input, axis)
+                else:
+                    self.cal_brb_story.calculation_all()
+                self.updateOutputView()
         elif action.text() == "计算选定项":
             # 获得当前选定项
             item = self.tree.currentItem()
@@ -429,7 +437,7 @@ class MainWindow(QMainWindow):
         child.setText(0, num)
 
         # 展开所有节点
-        self.tree.expandAll()
+        # self.tree.expandAll()
         self.updateBRBinput('input_brb')
 
     def showFrameInput(self, lis):
@@ -437,7 +445,7 @@ class MainWindow(QMainWindow):
         self.child_frame = QTreeWidgetItem(self.root)
         self.child_frame.setText(0, '框架' + lis[0])
         # 展开所有节点
-        self.tree.expandAll()
+        # self.tree.expandAll()
 
         self.splitter = QSplitter(Qt.Vertical)
         group_input = QGroupBox("输入信息",self.splitter)
@@ -837,38 +845,42 @@ class MainWindow(QMainWindow):
                     conn.commit()
                 except Exception as e:
                     print(e)
+            self.updateOutputView()
 
-            # 更新表视图
-            self.tree.clear()       # 清除树形菜单所有内容
-            self.tab.clear()        # 清除选项卡所有内容
-            self.root = QTreeWidgetItem(self.tree)
-            self.root.setText(0, self.name)
-            cur.execute("select * from structure_summary")
-            framList = cur.fetchall()
-            i = 0
-            for item in framList:
-                axis_ = item[1]
-                structure_type = item[2]
-                damping_type = item[3]
-                framInfo = [axis_, structure_type, damping_type, self.dir]
-                self.showFrameInput(framInfo)
-                table_input = "input_" + '_'.join(re.split('[-*]', axis_))  # 正则表达式分隔轴线号
-                if structure_type == "钢筋混凝土结构":
-                    table_output = "con_output_" + '_'.join(re.split('[-*]', axis_))  # 正则表达式分隔轴线号
-                else:
-                    table_output = "steel_output_" + '_'.join(re.split('[-*]', axis_))  # 正则表达式分隔轴线号
-                cur.execute("select 层号 from " + table_input)
-                storyList = cur.fetchall()
-                for item in storyList:
-                    num = str(item[0])
-                    self.showBRBStoryInput(num, table_input)
-                self.showBRBOutput(table_output)
-                if axis == axis_:
-                    self.tab.setCurrentIndex(i)     # 设置当前选项卡
-                i += 1
+    def updateOutputView(self):
+        # 更新表视图
+        conn = sqlite3.connect(self.dir)
+        cur = conn.cursor()
+        self.tree.clear()  # 清除树形菜单所有内容
+        self.tab.clear()  # 清除选项卡所有内容
+        self.root = QTreeWidgetItem(self.tree)
+        self.root.setText(0, self.name)
+        cur.execute("select * from structure_summary")
+        framList = cur.fetchall()
+        i = 0
+        for item in framList:
+            axis_ = item[1]
+            structure_type = item[2]
+            damping_type = item[3]
+            framInfo = [axis_, structure_type, damping_type, self.dir]
+            self.showFrameInput(framInfo)
+            table_input = "input_" + '_'.join(re.split('[-*]', axis_))  # 正则表达式分隔轴线号
+            if structure_type == "钢筋混凝土结构":
+                table_output = "con_output_" + '_'.join(re.split('[-*]', axis_))  # 正则表达式分隔轴线号
+            else:
+                table_output = "steel_output_" + '_'.join(re.split('[-*]', axis_))  # 正则表达式分隔轴线号
+            cur.execute("select 层号 from " + table_input)
+            storyList = cur.fetchall()
+            for item in storyList:
+                num = str(item[0])
+                self.showBRBStoryInput(num, table_input)
+            self.showBRBOutput(table_output)
+            # if axis == axis_:
+            #     self.tab.setCurrentIndex(i)     # 设置当前选项卡
+            i += 1
 
-            cur.close()
-            conn.close()
+        cur.close()
+        conn.close()
 
     def onTreeClicked(self, index):
         """单击树节点响应事件"""

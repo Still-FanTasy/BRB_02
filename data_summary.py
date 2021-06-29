@@ -433,7 +433,7 @@ class DataSummarize(QWidget, Ui_Form):
                     sql10 = "insert into embed_stl_sum select lem_c（mm）,b1, b2, b3, t1, t2, t3, c, d, " \
                             "h_c,预埋件形式,梁中共用,框架数 from con_output_summary o left join embed_steel_info s " \
                             "on o.所在轴线=s.所在轴线 and o.层号=s.层号 left join input_summary i on s.所在轴线=i.所在轴线 " \
-                            "and s.层号=i.层号 where i.预埋件形式=(?)"
+                            "and s.层号=i.层号 where i.预埋件形式=(?) and lem_c（mm）!=''"
                     sql11 = "create table embed_stl_summary as select lem1_l（mm）,b1, b2, b3, t1, t2, t3, c, d, " \
                             "h1_l,预埋件形式,梁左共用,sum(框架数) as 数量 from embed_stl_sum group by lem1_l（mm）," \
                             "b1, b2, b3, t1, t2, t3, c, d, h1_l,梁左共用 order by lem1_l（mm）"
@@ -880,6 +880,8 @@ class DataSummarize(QWidget, Ui_Form):
             workbook.save(workbook_name)
         except Exception as e:
             QMessageBox.information(self, "错误", "保存数据出错，错误原因:%s"%e, QMessageBox.Ok)
+        self.remove_tab()
+        self.close()
 
     def remove_tab(self):
         """退出时删除tabwidget中的所有页面"""

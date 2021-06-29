@@ -1,4 +1,5 @@
 import math
+import re
 import sqlite3
 import pymysql
 # from design_summary import DesignSummary
@@ -1393,26 +1394,7 @@ class Calculation:
                     price_embed = price_embed_total
                     return l1_l, l1_r, l2_l, l2_r, wei_em, price_embed
 
-
-    def cal_sel(self, table, axis, num):
-        """计算选定项"""
-        # 创建计算结果临时表
-        sql_create_steel_output_temp = "create table if not exists output_steel_temp (id INTEGER primary key autoincrement,层号 int," \
-                                       "所在轴线 varchar,Nby（kN） int,BRB长度（mm） int,tc（mm） int,tst（mm） int,th（mm） int,W（mm） int," \
-                                       "D（mm） int,Wj（mm） int,Dj（mm） int,Wc（mm） int,Dc（mm） int,Ls（mm） int,Ln（mm） int,Lx（mm） int," \
-                                       "Lt（mm） int,Lc（mm） int,Lst（mm） int,BRB用钢量（kg） int,BRB填充料（kg） int,BRB总重（kg） int,数量 int,lgh_l（mm） " \
-                                       "int,lgv_l（mm） int,lsfh_l（mm） int,lsfv_l（mm） int,lgh_r（mm） int,lgv_r（mm） int,lsfh_r（mm） int," \
-                                       "lsfv_r（mm） int,lgh_c（mm） int,lgv_c（mm） int,lsfh_c（mm） int,lsfv_c（mm） int,tsf（mm） int,Wsf（mm） " \
-                                       "int,节点板重量（kg） int, BRB造价（元） int, 节点板造价（元） int,size_c int,gap_c int, l_rib_l int, l_rib_r int, l_rib_c int)"
-        sql_create_con_output_temp = "create table if not exists output_con_temp (id INTEGER primary key autoincrement,层号 int," \
-                                     "所在轴线 varchar,Nby（kN） int,BRB长度（mm） int,tc（mm） int,tst（mm） int,th（mm） int,W（mm） int," \
-                                     "D（mm） int,Wj（mm） int,Dj（mm） int,Wc（mm） int,Dc（mm） int,Ls（mm） int,Ln（mm） int,Lx（mm） int," \
-                                     "Lt（mm） int,Lc（mm） int,Lst（mm） int,BRB用钢量（kg） int,BRB填充料（kg） int,BRB总重（kg） int,数量 int,lgh_l（mm） " \
-                                     "int,lgv_l（mm） int,lsfh_l（mm） int,lsfv_l（mm） int,lgh_r（mm） int,lgv_r（mm） int,lsfh_r（mm） int," \
-                                     "lsfv_r（mm） int,lgh_c（mm） int,lgv_c（mm） int,lsfh_c（mm） int,lsfv_c（mm） int,tsf（mm） int,Wsf（mm） " \
-                                     "int,节点板重量（kg） int,lem1_l（mm） int,lem1_r（mm） int,lem2_l（mm） int,lem2_r（mm） int,lem_c（mm） int," \
-                                     "预埋件重量（kg） int, BRB造价（元） int, 节点板造价（元） int, 预埋件造价（元） int,size_c int,gap_c int, l_rib_l int, l_rib_r int, l_rib_c int)"
-
+    def calculation(self, table, axis, num):
         # 从数据库获取设计总信息
         conn = sqlite3.connect(self.pro_dir)
         cur = conn.cursor()
@@ -1464,7 +1446,7 @@ class Calculation:
         self.tc_list.pop()
         self.tst_list = rej[28].split(',')
         self.tst_list.pop()
-        
+
         self.get_design_summary_data()
 
         if self.config_form == "人字" or self.config_form == "V字":
@@ -1542,6 +1524,8 @@ class Calculation:
             self.la = math.sqrt(s_ ** 2 + h_ ** 2)
             self.θ = math.atan(h_ / s_) * 180 / math.pi
 
+        result_list = []
+
         for tst in self.tst_list:
             for tc in self.tc_list:
                 tst = int(tst)
@@ -1583,7 +1567,7 @@ class Calculation:
                 else:
                     wei_gusset = round(wei_gusset_l + wei_gusset_r)
                 # 节点板造价
-                price_gusset = self.unit_price(self.gusset_mat)*wei_gusset/1000
+                price_gusset = self.unit_price(self.gusset_mat) * wei_gusset / 1000
                 brb_detail_size = self.brb_detail_size(tc, tst)
                 if not brb_detail_size:
                     continue
@@ -1607,118 +1591,189 @@ class Calculation:
 
                 conn = sqlite3.connect(self.pro_dir)
                 cur = conn.cursor()
-                try:
-                    if self.structure_type == "钢筋混凝土结构":
-                        cur.execute(sql_create_con_output_temp)
-                        eb = self.embed_size(tc, tst)
-                        lem1_l = eb[0]
-                        lem1_r = eb[1]
-                        lem2_l = eb[2]
-                        lem2_r = eb[3]
-                        wei_em = eb[4]
-                        price_embed = eb[5]
-                        if self.config_form == "人字" or self.config_form == "V字":
-                            lem_c = eb[6]
-                            lg_h_c = gusset_rev_result[19]
-                            lg_v_c = gusset_rev_result[20]
-                            lsf_h_c = gusset_rev_result[21]
-                            lsf_v_c = gusset_rev_result[22]
-                            l_rib_c = gusset_stability_result[9]
-                            sql_insert_con_output_temp = "replace into output_con_temp (层号,所在轴线,Nby（kN）," \
-                                                         "BRB长度（mm）,tc（mm）,tst（mm）,th（mm）,W（mm）," \
-                                                         "D（mm）,Wj（mm）,Dj（mm）,Wc（mm）,Dc（mm）,Ls（mm）," \
-                                                         "Ln（mm）,Lx（mm）,Lt（mm）,Lc（mm）,Lst（mm）,BRB用钢量（kg）," \
-                                                         "BRB填充料（kg）,BRB总重（kg）,数量,lgh_l（mm）," \
-                                                         "lgv_l（mm）,lsfh_l（mm）,lsfv_l（mm）,lgh_r（mm）," \
-                                                         "lgv_r（mm）,lsfh_r（mm）,lsfv_r（mm）,lgh_c（mm）," \
-                                                         "lgv_c（mm）,lsfh_c（mm）,lsfv_c（mm）,tsf（mm）,Wsf（mm）," \
-                                                         "节点板重量（kg）,lem1_l（mm）,lem1_r（mm）,lem2_l（mm）," \
-                                                         "lem2_r（mm）,lem_c（mm）,预埋件重量（kg）,BRB造价（元）," \
-                                                         "节点板造价（元）,预埋件造价（元）,size_c,gap_c, l_rib_l, " \
-                                                         "l_rib_r, l_rib_c) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?," \
-                                                         "?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?," \
-                                                         "?,?,?,?,?,?,?)"
-                            cur.execute(sql_insert_con_output_temp, (num, axis, self.nby, l_brb, tc, tst, self.th, w, d, wj,
-                                                                     dj, wc, dc, ls, ln, lx, lt, lc, lst,wei_stl, wei_con,
-                                                                     wei_total, brb_count, lg_h_l, lg_v_l, lsf_h_l, lsf_v_l,
-                                                                     lg_h_r, lg_v_r, lsf_h_r, lsf_v_r, lg_h_c, lg_v_c,
-                                                                     lsf_h_c,lsf_v_c, self.tsf, self.wsf, wei_gusset,
-                                                                     lem1_l, lem1_r, lem2_l, lem2_r, lem_c, wei_em,
-                                                                     price_brb, price_gusset, price_embed, self.size_c,
-                                                                     self.gap_c,l_rib_l,l_rib_r,l_rib_c))
-                        else:
-                            sql_insert_con_output_temp = "replace into output_con_temp (层号,所在轴线,Nby（kN）," \
-                                                         "BRB长度（mm）,tc（mm）,tst（mm）,th（mm）,W（mm）," \
-                                                         "D（mm）,Wj（mm）,Dj（mm）,Wc（mm）,Dc（mm）,Ls（mm）," \
-                                                         "Ln（mm）,Lx（mm）,Lt（mm）,Lc（mm）,Lst（mm）,BRB用钢量（kg）," \
-                                                         "BRB填充料（kg）,BRB总重（kg）,数量,lgh_l（mm）," \
-                                                         "lgv_l（mm）,lsfh_l（mm）,lsfv_l（mm）,lgh_r（mm）," \
-                                                         "lgv_r（mm）,lsfh_r（mm）,lsfv_r（mm）,tsf（mm）,Wsf（mm）," \
-                                                         "节点板重量（kg）,lem1_l（mm）,lem1_r（mm）,lem2_l（mm）," \
-                                                         "lem2_r（mm）,预埋件重量（kg）,BRB造价（元）," \
-                                                         "节点板造价（元）,预埋件造价（元）,size_c,gap_c, l_rib_l, " \
-                                                         "l_rib_r) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?," \
-                                                         "?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
-                            cur.execute(sql_insert_con_output_temp,
-                                        (num, axis, self.nby, l_brb, tc, tst, self.th, w, d, wj,
-                                         dj, wc, dc, ls, ln, lx, lt, lc, lst, wei_stl, wei_con,
-                                         wei_total, brb_count, lg_h_l, lg_v_l, lsf_h_l, lsf_v_l,
-                                         lg_h_r, lg_v_r, lsf_h_r, lsf_v_r, self.tsf, self.wsf, wei_gusset,
-                                         lem1_l, lem1_r, lem2_l, lem2_r, wei_em,
-                                         price_brb, price_gusset, price_embed, self.size_c,
-                                         self.gap_c, l_rib_l, l_rib_r))
+                if self.structure_type == "钢筋混凝土结构":
+                    eb = self.embed_size(tc, tst)
+                    lem1_l = eb[0]
+                    lem1_r = eb[1]
+                    lem2_l = eb[2]
+                    lem2_r = eb[3]
+                    wei_em = eb[4]
+                    price_embed = eb[5]
+                    if self.config_form == "人字" or self.config_form == "V字":
+                        lem_c = eb[6]
+                        lg_h_c = gusset_rev_result[19]
+                        lg_v_c = gusset_rev_result[20]
+                        lsf_h_c = gusset_rev_result[21]
+                        lsf_v_c = gusset_rev_result[22]
+                        l_rib_c = gusset_stability_result[9]
+
+                        result_list.append((num, axis, self.nby, l_brb, tc, tst, self.th, w, d, wj, dj, wc, dc, ls, ln,
+                                            lx, lt, lc, lst, wei_stl, wei_con, wei_total, brb_count, lg_h_l, lg_v_l,
+                                            lsf_h_l, lsf_v_l, lg_h_r, lg_v_r, lsf_h_r, lsf_v_r, lg_h_c, lg_v_c, lsf_h_c,
+                                            lsf_v_c, self.tsf, self.wsf,wei_gusset, lem1_l, lem1_r, lem2_l, lem2_r,
+                                            lem_c, wei_em, price_brb, price_gusset,price_embed, self.size_c, self.gap_c,
+                                            l_rib_l, l_rib_r,l_rib_c))
                     else:
-                        cur.execute(sql_create_steel_output_temp)
-                        if self.config_form == "人字" or self.config_form == "V字":
-                            lg_h_c = gusset_rev_result[19]
-                            lg_v_c = gusset_rev_result[20]
-                            lsf_h_c = gusset_rev_result[21]
-                            lsf_v_c = gusset_rev_result[22]
-                            l_rib_c = gusset_stability_result[9]
-                            sql_insert_steel_output_temp = "replace into output_steel_temp (层号,所在轴线,Nby（kN）," \
-                                                           "BRB长度（mm）,tc（mm）,tst（mm）,th（mm）,W（mm）," \
-                                                           "D（mm）,Wj（mm）,Dj（mm）,Wc（mm）,Dc（mm）,Ls（mm）," \
-                                                           "Ln（mm）,Lx（mm）,Lt（mm）,Lc（mm）,Lst（mm）,BRB用钢量（kg）," \
-                                                           "BRB填充料（kg）,BRB总重（kg）,数量,lgh_l（mm）,lgv_l（mm）," \
-                                                           "lsfh_l（mm）,lsfv_l（mm）,lgh_r（mm）,lgv_r（mm）,lsfh_r（mm）," \
-                                                           "lsfv_r（mm）,lgh_c（mm）,lgv_c（mm）,lsfh_c（mm）," \
-                                                           "lsfv_c（mm）,tsf（mm）,Wsf（mm）,节点板重量（kg）," \
-                                                           "BRB造价（元）, 节点板造价（元）,size_c,gap_c, l_rib_l, " \
-                                                           "l_rib_r, l_rib_c) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?," \
-                                                           "?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
-                            cur.execute(sql_insert_steel_output_temp,
-                                        (num, axis, self.nby, l_brb, tc, tst, self.th, w, d, wj,
-                                         dj, wc, dc, ls, ln, lx, lt, lc, lst,wei_stl, wei_con,
-                                         wei_total, brb_count, lg_h_l, lg_v_l, lsf_h_l, lsf_v_l,
-                                         lg_h_r, lg_v_r, lsf_h_r, lsf_v_r, lg_h_c, lg_v_c, lsf_h_c,
-                                         lsf_v_c, self.tsf, self.wsf, wei_gusset, price_brb, price_gusset, self.size_c,
-                                         self.gap_c,l_rib_l,l_rib_r,l_rib_c))
-                        else:
-                            sql_insert_steel_output_temp = "replace into output_steel_temp (层号,所在轴线,Nby（kN）," \
-                                                           "BRB长度（mm）,tc（mm）,tst（mm）,th（mm）,W（mm）," \
-                                                           "D（mm）,Wj（mm）,Dj（mm）,Wc（mm）,Dc（mm）,Ls（mm）," \
-                                                           "Ln（mm）,Lx（mm）,Lt（mm）,Lc（mm）,Lst（mm）,BRB用钢量（kg）," \
-                                                           "BRB填充料（kg）,BRB总重（kg）,数量,lgh_l（mm）,lgv_l（mm）," \
-                                                           "lsfh_l（mm）,lsfv_l（mm）,lgh_r（mm）,lgv_r（mm）,lsfh_r（mm）," \
-                                                           "lsfv_r（mm）,tsf（mm）,Wsf（mm）,节点板重量（kg）," \
-                                                           "BRB造价（元）, 节点板造价（元）,size_c,gap_c, l_rib_l, " \
-                                                           "l_rib_r) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?," \
-                                                           "?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
-                            cur.execute(sql_insert_steel_output_temp,
-                                        (num, axis, self.nby, l_brb, tc, tst, self.th, w, d, wj,
-                                         dj, wc, dc, ls, ln, lx, lt, lc, lst, wei_stl, wei_con,
-                                         wei_total, brb_count, lg_h_l, lg_v_l, lsf_h_l, lsf_v_l,
-                                         lg_h_r, lg_v_r, lsf_h_r, lsf_v_r,self.tsf, self.wsf,
-                                         wei_gusset, price_brb, price_gusset, self.size_c,self.gap_c,
-                                         l_rib_l, l_rib_r))
-                    conn.commit()
-                except Exception as e:
-                    print(e)
-                finally:
-                    cur.close()
-                    conn.close()
+                        result_list.append((num, axis, self.nby, l_brb, tc, tst, self.th, w, d, wj, dj, wc, dc, ls, ln,
+                                            lx, lt, lc, lst, wei_stl, wei_con, wei_total, brb_count, lg_h_l, lg_v_l,
+                                            lsf_h_l, lsf_v_l, lg_h_r, lg_v_r, lsf_h_r, lsf_v_r, self.tsf, self.wsf,
+                                            wei_gusset, lem1_l, lem1_r, lem2_l, lem2_r, wei_em, price_brb, price_gusset,
+                                            price_embed, self.size_c, self.gap_c, l_rib_l, l_rib_r))
+                else:
+                    if self.config_form == "人字" or self.config_form == "V字":
+                        lg_h_c = gusset_rev_result[19]
+                        lg_v_c = gusset_rev_result[20]
+                        lsf_h_c = gusset_rev_result[21]
+                        lsf_v_c = gusset_rev_result[22]
+                        l_rib_c = gusset_stability_result[9]
 
-    def calculation_brb_only_all(self):
+                        result_list.append((num, axis, self.nby, l_brb, tc, tst, self.th, w, d, wj, dj, wc, dc, ls, ln,
+                                            lx, lt, lc, lst,wei_stl, wei_con, wei_total, brb_count, lg_h_l, lg_v_l,
+                                            lsf_h_l, lsf_v_l, lg_h_r, lg_v_r, lsf_h_r, lsf_v_r, lg_h_c, lg_v_c, lsf_h_c,
+                                            lsf_v_c, self.tsf, self.wsf, wei_gusset, price_brb, price_gusset,
+                                            self.size_c, self.gap_c,l_rib_l, l_rib_r,l_rib_c))
+                    else:
+                        result_list.append((num, axis, self.nby, l_brb, tc, tst, self.th, w, d, wj, dj, wc, dc, ls, ln,
+                                            lx, lt, lc, lst, wei_stl, wei_con, wei_total, brb_count, lg_h_l, lg_v_l,
+                                            lsf_h_l, lsf_v_l, lg_h_r, lg_v_r, lsf_h_r, lsf_v_r,self.tsf, self.wsf,
+                                            wei_gusset, price_brb, price_gusset, self.size_c,self.gap_c, l_rib_l,
+                                            l_rib_r))
+        # 按BRB造价和外观排序
+        if result_list:
+            if self.structure_type == "钢筋混凝土结构":
+                if self.config_form == "人字" or self.config_form == "V字":
+                    result_list = sorted(result_list, key=lambda item: item[-8])
+                else:
+                    result_list = sorted(result_list, key=lambda item: item[-7])
+            else:
+                if self.config_form == "人字" or self.config_form == "V字":
+                    result_list = sorted(result_list, key=lambda item: item[-7])
+                else:
+                    result_list = sorted(result_list, key=lambda item: item[-6])
+            sorted(result_list, key=lambda item: item[7])
+        else:
+            print("框架%s第%s的层没有满足条件的解" % (axis, num))
+        return result_list
+
+    def cal_sel(self, table, axis, num):
+        """计算选定项"""
+        # 创建计算结果临时表
+        sql_create_steel_output_temp = "create table if not exists output_steel_temp (id INTEGER primary key autoincrement,层号 int," \
+                                       "所在轴线 varchar,Nby（kN） int,BRB长度（mm） int,tc（mm） int,tst（mm） int,th（mm） int,W（mm） int," \
+                                       "D（mm） int,Wj（mm） int,Dj（mm） int,Wc（mm） int,Dc（mm） int,Ls（mm） int,Ln（mm） int,Lx（mm） int," \
+                                       "Lt（mm） int,Lc（mm） int,Lst（mm） int,BRB用钢量（kg） int,BRB填充料（kg） int,BRB总重（kg） int,数量 int,lgh_l（mm） " \
+                                       "int,lgv_l（mm） int,lsfh_l（mm） int,lsfv_l（mm） int,lgh_r（mm） int,lgv_r（mm） int,lsfh_r（mm） int," \
+                                       "lsfv_r（mm） int,lgh_c（mm） int,lgv_c（mm） int,lsfh_c（mm） int,lsfv_c（mm） int,tsf（mm） int,Wsf（mm） " \
+                                       "int,节点板重量（kg） int, BRB造价（元） int, 节点板造价（元） int,size_c int,gap_c int, l_rib_l int, l_rib_r int, l_rib_c int)"
+        sql_create_con_output_temp = "create table if not exists output_con_temp (id INTEGER primary key autoincrement,层号 int," \
+                                     "所在轴线 varchar,Nby（kN） int,BRB长度（mm） int,tc（mm） int,tst（mm） int,th（mm） int,W（mm） int," \
+                                     "D（mm） int,Wj（mm） int,Dj（mm） int,Wc（mm） int,Dc（mm） int,Ls（mm） int,Ln（mm） int,Lx（mm） int," \
+                                     "Lt（mm） int,Lc（mm） int,Lst（mm） int,BRB用钢量（kg） int,BRB填充料（kg） int,BRB总重（kg） int,数量 int,lgh_l（mm） " \
+                                     "int,lgv_l（mm） int,lsfh_l（mm） int,lsfv_l（mm） int,lgh_r（mm） int,lgv_r（mm） int,lsfh_r（mm） int," \
+                                     "lsfv_r（mm） int,lgh_c（mm） int,lgv_c（mm） int,lsfh_c（mm） int,lsfv_c（mm） int,tsf（mm） int,Wsf（mm） " \
+                                     "int,节点板重量（kg） int,lem1_l（mm） int,lem1_r（mm） int,lem2_l（mm） int,lem2_r（mm） int,lem_c（mm） int," \
+                                     "预埋件重量（kg） int, BRB造价（元） int, 节点板造价（元） int, 预埋件造价（元） int,size_c int,gap_c int, l_rib_l int, l_rib_r int, l_rib_c int)"
+
+        result_list = self.calculation(table, axis, num)
+        for calculation_result in result_list:
+            conn = sqlite3.connect(self.pro_dir)
+            cur = conn.cursor()
+            if self.structure_type == "钢筋混凝土结构":
+                cur.execute(sql_create_con_output_temp)
+                table_output = "output_con_temp"
+            else:
+                cur.execute(sql_create_steel_output_temp)
+                table_output = "output_steel_temp"
+            self.to_output_database(table_output, calculation_result)
+
+    def calculation_all(self, table=None, axis=None):
         """计算全部BRB（不带节点），均返回最优结果"""
+        conn = sqlite3.connect(self.pro_dir)
+        cur = conn.cursor()
+        if table:
+            cur.execute("select 层号 from " + table)
+            storeys = cur.fetchall()
+            for storey in storeys:
+                num = int(storey[0])
+                result_list = self.calculation(table, axis, num)
+                if self.structure_type == "钢筋混凝土结构":
+                    table_output = "con_output_" + '_'.join(re.split('[-*]', axis))  # 正则表达式分隔轴线号
+                else:
+                    table_output = "steel_output_" + '_'.join(re.split('[-*]', axis))  # 正则表达式分隔轴线号
+                if result_list:     # 判断是否有解
+                    self.to_output_database(table_output, result_list[0])
+        else:
+            cur.execute("select 所在轴线 from structure_summary")
+            axis_list = cur.fetchall()
+            for axis_ in axis_list:
+                axis = axis_[0]
+                table_input = "input_" + '_'.join(re.split('[-*]', axis))
+                cur.execute("select 层号 from " + table_input)
+                storeys = cur.fetchall()
+                for storey in storeys:
+                    num = int(storey[0])
+                    result_list = self.calculation(table_input, axis, num)
+                    if self.structure_type == "钢筋混凝土结构":
+                        table_output = "con_output_" + '_'.join(re.split('[-*]', axis))  # 正则表达式分隔轴线号
+                    else:
+                        table_output = "steel_output_" + '_'.join(re.split('[-*]', axis))  # 正则表达式分隔轴线号
+                    if result_list:  # 判断是否有解
+                        self.to_output_database(table_output, result_list[0])
 
-        pass
+    def to_output_database(self, table, data):
+        conn = sqlite3.connect(self.pro_dir)
+        cur = conn.cursor()
+        if self.structure_type == "钢筋混凝土结构":
+            if self.config_form == "人字" or self.config_form == "V字":
+                sql_insert_con_output = "replace into " + table + \
+                                        " (层号,所在轴线,Nby（kN）,BRB长度（mm）,tc（mm）,tst（mm）,th（mm）," \
+                                        "W（mm）,D（mm）,Wj（mm）,Dj（mm）,Wc（mm）,Dc（mm）,Ls（mm）,Ln（mm）," \
+                                        "Lx（mm）,Lt（mm）,Lc（mm）,Lst（mm）,BRB用钢量（kg）,BRB填充料（kg）," \
+                                        "BRB总重（kg）,数量,lgh_l（mm）,lgv_l（mm）,lsfh_l（mm）,lsfv_l（mm）," \
+                                        "lgh_r（mm）,lgv_r（mm）,lsfh_r（mm）,lsfv_r（mm）,lgh_c（mm）," \
+                                        "lgv_c（mm）,lsfh_c（mm）,lsfv_c（mm）,tsf（mm）,Wsf（mm）," \
+                                        "节点板重量（kg）,lem1_l（mm）,lem1_r（mm）,lem2_l（mm）,lem2_r（mm）," \
+                                        "lem_c（mm）,预埋件重量（kg）,BRB造价（元）,节点板造价（元）,预埋件造价（元）," \
+                                        "size_c,gap_c, l_rib_l, l_rib_r, l_rib_c) " \
+                                        "values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?," \
+                                        "?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+                cur.execute(sql_insert_con_output, data)
+            else:
+                sql_insert_con_output = "replace into " + table + \
+                                        " (层号,所在轴线,Nby（kN）, BRB长度（mm）,tc（mm）,tst（mm）,th（mm）," \
+                                        "W（mm）, D（mm）,Wj（mm）,Dj（mm）,Wc（mm）,Dc（mm）,Ls（mm）,Ln（mm）," \
+                                        "Lx（mm）,Lt（mm）,Lc（mm）,Lst（mm）,BRB用钢量（kg）,BRB填充料（kg）," \
+                                        "BRB总重（kg）,数量,lgh_l（mm）,lgv_l（mm）,lsfh_l（mm）,lsfv_l（mm）," \
+                                        "lgh_r（mm）,lgv_r（mm）,lsfh_r（mm）,lsfv_r（mm）,tsf（mm）,Wsf（mm）," \
+                                        "节点板重量（kg）,lem1_l（mm）,lem1_r（mm）,lem2_l（mm）,lem2_r（mm）," \
+                                        "预埋件重量（kg）,BRB造价（元）,节点板造价（元）,预埋件造价（元）," \
+                                        "size_c,gap_c, l_rib_l,l_rib_r) values (?,?,?,?,?,?,?,?,?,?,?,?,?,?," \
+                                        "?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+                cur.execute(sql_insert_con_output, data)
+        else:
+            if self.config_form == "人字" or self.config_form == "V字":
+                sql_insert_steel_output_temp = "replace into " + table + \
+                                               " (层号,所在轴线,Nby（kN）,BRB长度（mm）,tc（mm）,tst（mm）," \
+                                               "th（mm）,W（mm）,D（mm）,Wj（mm）,Dj（mm）,Wc（mm）,Dc（mm）," \
+                                               "Ls（mm）,Ln（mm）,Lx（mm）,Lt（mm）,Lc（mm）,Lst（mm）," \
+                                               "BRB用钢量（kg）,BRB填充料（kg）,BRB总重（kg）,数量,lgh_l（mm）," \
+                                               "lgv_l（mm）,lsfh_l（mm）,lsfv_l（mm）,lgh_r（mm）,lgv_r（mm）," \
+                                               "lsfh_r（mm）,lsfv_r（mm）,lgh_c（mm）,lgv_c（mm）,lsfh_c（mm）," \
+                                               "lsfv_c（mm）,tsf（mm）,Wsf（mm）,节点板重量（kg）,BRB造价（元）, " \
+                                               "节点板造价（元）,size_c,gap_c, l_rib_l,l_rib_r, l_rib_c) values " \
+                                               "(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?," \
+                                               "?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+                cur.execute(sql_insert_steel_output_temp, data)
+            else:
+                sql_insert_steel_output_temp = "replace into " + table + \
+                                               " (层号,所在轴线,Nby（kN）,BRB长度（mm）,tc（mm）,tst（mm）," \
+                                               "th（mm）,W（mm）,D（mm）,Wj（mm）,Dj（mm）,Wc（mm）,Dc（mm）," \
+                                               "Ls（mm）,Ln（mm）,Lx（mm）,Lt（mm）,Lc（mm）,Lst（mm）," \
+                                               "BRB用钢量（kg）,BRB填充料（kg）,BRB总重（kg）,数量,lgh_l（mm）," \
+                                               "lgv_l（mm）,lsfh_l（mm）,lsfv_l（mm）,lgh_r（mm）,lgv_r（mm）," \
+                                               "lsfh_r（mm）,lsfv_r（mm）,tsf（mm）,Wsf（mm）,节点板重量（kg）," \
+                                               "BRB造价（元）, 节点板造价（元）,size_c,gap_c, l_rib_l,l_rib_r) " \
+                                               "values (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?," \
+                                               "?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+                cur.execute(sql_insert_steel_output_temp, data)
+        conn.commit()

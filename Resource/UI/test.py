@@ -1,66 +1,51 @@
-# users = ['root', 'test']
-# passwords = ['123', '456']
-# i, j = 1, 1
-# while True:
-#     user_input = input("请输入用户名：")
-#     if user_input in users:
-#         password_input = input("请输入密码：")
-#         for i, u in enumerate(users):
-#             if user_input == u:
-#                 password = passwords[i]
-#                 if password_input == password:
-#                     print("登录成功！")
-#                     j = 5
-#                 else:
-#                     if j < 3:
-#                         print("密码错误，请重新登录（机会只有三次）")
-#                     j += 1
-#                     break
-#         if j == 4:
-#             print("密码错误，三次机会已用完")
-#             break
-#         if j == 5:
-#             break
-#     else:
-#         i += 1
-#         if i <= 3:
-#             print("该用户不存在，（机会只有三次）")
-#         else:
-#             print("该用户不存在，三次机会已用完")
-#             break
+# -*- coding: utf-8 -*-
 
-# data_orignal = "figure 1 shows the relationship between the classes in PDFMiner"
-# data = data_orignal.capitalize()
-# print(data)
-# data_ = data.split()
-# dataset = set(data_)
-# dic = {}
-# for w in dataset:
-#     c = data_.count(w)
-#     dic[w] = c
-# print(dic)
-
-# import random
-# score = random.randint(0, 100)
-# if score >= 90:
-#     rank = 'A'
-# elif score >= 60:
-#     rank = 'B'
-# else:
-#     rank = 'C'
-# print("分数为%s,等级为%s" % (score, rank))
-
+# Form implementation generated from reading ui file 'test.ui'
 #
-# def test(*tuple):
-#     avg = sum(tuple)/len(tuple)
-#     return avg, max(tuple)
-
-
-# a = test(2, 4, 5, 1)
-# print(a)
-
-# names = [['Tom', 'Billy', 'Jefferson', 'Andrew', 'Wesley', 'Steven', 'Joe'],
-# ['Alice', 'Jill', 'Ana', 'Wendy', 'Jennifer', 'Sherry', 'Eva']]
+# Created by: PyQt5 UI code generator 5.11.3
 #
-# nameOfDouble_e = [inner for outer in names for inner in outer if inner.count('e') == 2]
-# print(nameOfDouble_e)
+# WARNING! All changes made in this file will be lost!
+import sys
+
+from PyQt5 import QtCore, QtGui, QtWidgets
+from PyQt5.QtWidgets import QApplication
+
+
+class Ui_Form():
+    def setupUi(self, Form):
+        Form.setObjectName("Form")
+        Form.resize(400, 300)
+        self.tableWidget = QtWidgets.QTableWidget(Form)
+        self.tableWidget.setGeometry(QtCore.QRect(60, 20, 256, 192))
+        self.tableWidget.setObjectName("tableWidget")
+        self.tableWidget.setColumnCount(2)
+        self.tableWidget.setRowCount(2)
+        item = QtWidgets.QTableWidgetItem()
+        self.tableWidget.setVerticalHeaderItem(0, item)
+        item = QtWidgets.QTableWidgetItem()
+        self.tableWidget.setVerticalHeaderItem(1, item)
+        item = QtWidgets.QTableWidgetItem()
+        self.tableWidget.setHorizontalHeaderItem(0, item)
+        item = QtWidgets.QTableWidgetItem()
+        self.tableWidget.setHorizontalHeaderItem(1, item)
+        self.pushButton = QtWidgets.QPushButton(Form)
+        self.pushButton.setGeometry(QtCore.QRect(240, 240, 75, 23))
+        self.pushButton.setObjectName("pushButton")
+
+        self.retranslateUi(Form)
+        self.pushButton.clicked.connect(Form.read)
+        QtCore.QMetaObject.connectSlotsByName(Form)
+
+    def retranslateUi(self, Form):
+        _translate = QtCore.QCoreApplication.translate
+        Form.setWindowTitle(_translate("Form", "Form"))
+        item = self.tableWidget.verticalHeaderItem(0)
+        item.setText(_translate("Form", "New Row"))
+        item = self.tableWidget.verticalHeaderItem(1)
+        item.setText(_translate("Form", "New Row"))
+        item = self.tableWidget.horizontalHeaderItem(0)
+        item.setText(_translate("Form", "New Column"))
+        item = self.tableWidget.horizontalHeaderItem(1)
+        item.setText(_translate("Form", "New Column"))
+        self.pushButton.setText(_translate("Form", "PushButton"))
+

@@ -230,39 +230,39 @@ class DrawBrbStory(QWidget):
                 n += 1
 
                 p100 = APoint(100 + space, ele_low)
-                p101 = APoint(100 + space, ele_up + tf_up)
-                p102 = APoint(100 + space + ec_l + wc_l/2, ele_low - db_low)
-                p103 = APoint(100 + space + ec_l + wc_l/2, ele_up + tf_up)
-                p104 = APoint(100 + space + ec_l + wc_l/2, ele_low)
-                p105 = APoint(100 + space + ec_l + wc_l/2, ele_up - db_up)
-                p106 = APoint(100 + space + ec_l + wc_l/2, ele_up)
-                p107 = APoint(100 + space + ec_l, ele_low - db_low/2)
-                p108 = APoint(100 + space + ec_l, ele_up - db_up/2)
+                p101 = APoint(100 + space, ele_up)
+                p102 = APoint(100 + space + ec_l + wc_l/2, ele_low - tf_low - db_low)
+                p103 = APoint(100 + space + ec_l + wc_l/2, ele_up)
+                p104 = APoint(100 + space + ec_l + wc_l/2, ele_low - tf_low)
+                p105 = APoint(100 + space + ec_l + wc_l/2, ele_up - tf_up - db_up)
+                p106 = APoint(100 + space + ec_l + wc_l/2, ele_up - tf_up)
+                p107 = APoint(100 + space + ec_l, ele_low - tf_low - db_low/2)
+                p108 = APoint(100 + space + ec_l, ele_up - tf_up - db_up/2)
                 p109 = APoint(100 + space + ec_l, ele_low)
-                p110 = APoint(100 + space + ec_l, ele_up + tf_up)
+                p110 = APoint(100 + space + ec_l, ele_up)
                 p111 = APoint(100 + space + ec_l - wc_l/2, ele_low)
-                p112 = APoint(100 + space + ec_l - wc_l/2, ele_up + tf_up)
-                p113 = APoint(100 + space + ec_l + wc_l / 2, ele_low + tf_low)
+                p112 = APoint(100 + space + ec_l - wc_l/2, ele_up)
+                p113 = APoint(100 + space + ec_l + wc_l/2, ele_low)
 
                 p200 = APoint(100 + space + span, ele_low)
-                p201 = APoint(100 + space + span, ele_up + tf_up)
-                p202 = APoint(100 + space + ec_r - wc_r/2 + span, ele_low - db_low)
-                p203 = APoint(100 + space + ec_r - wc_r/2 + span, ele_up + tf_up)
-                p204 = APoint(100 + space + ec_r - wc_r/2 + span, ele_low)
-                p205 = APoint(100 + space + ec_r - wc_r/2 + span, ele_up - db_up)
-                p206 = APoint(100 + space + ec_r - wc_r/2 + span, ele_up)
-                p207 = APoint(100 + space + ec_r + span, ele_low - db_low/2)
-                p208 = APoint(100 + space + ec_r + span, ele_up - db_up/2)
-                p209 = APoint(100 + space + ec_r + span, ele_low)
-                p210 = APoint(100 + space + ec_r + span, ele_up + tf_up)
+                p201 = APoint(100 + space + span, ele_up)
+                p202 = APoint(100 + space + span + ec_r - wc_r/2, ele_low - tf_low - db_low)
+                p203 = APoint(100 + space + span + ec_r - wc_r/2, ele_up)
+                p204 = APoint(100 + space + span + ec_r - wc_r/2, ele_low - tf_low)
+                p205 = APoint(100 + space + span + ec_r - wc_r/2, ele_up - tf_up - db_up)
+                p206 = APoint(100 + space + span + ec_r - wc_r/2, ele_up - tf_up)
+                p207 = APoint(100 + space + span + ec_r, ele_low - tf_low - db_low/2)
+                p208 = APoint(100 + space + span + ec_r, ele_up - tf_up - db_up/2)
+                p209 = APoint(100 + space + span + ec_r, ele_low)
+                p210 = APoint(100 + space + span + ec_r, ele_up)
                 p211 = APoint(100 + space + span + ec_r + wc_r/2, ele_low)
-                p212 = APoint(100 + space + span + ec_r + wc_r/2, ele_up + tf_up)
-                p213 = APoint(100 + space + ec_r - wc_r / 2 + span, ele_low + tf_low)
+                p212 = APoint(100 + space + span + ec_r + wc_r/2, ele_up)
+                p213 = APoint(100 + space + span + ec_r - wc_r/2, ele_low)
 
-                p000 = APoint(100 + space + ec_l + (span - ec_l + ec_r)/2, ele_up - db_up)
-                p001 = APoint(100 + space + ec_l + (span - ec_l + ec_r)/2, ele_up - db_up/2)
-                p002 = APoint(100 + space + ec_l + (span - ec_l + ec_r)/2, ele_low - db_low/2)
-                p003 = APoint(100 + space + ec_l + (span - ec_l + ec_r)/2, ele_low)
+                p000 = APoint(100 + space + ec_l + (span - ec_l + ec_r)/2, ele_up - db_up - tf_up)
+                p001 = APoint(100 + space + ec_l + (span - ec_l + ec_r)/2, ele_up - db_up/2 - tf_up)
+                p002 = APoint(100 + space + ec_l + (span - ec_l + ec_r)/2, ele_low - db_low/2 - tf_low)
+                p003 = APoint(100 + space + ec_l + (span - ec_l + ec_r)/2, ele_low - tf_low)
 
                 # 插入标高符号（上标高）
                 self.cad.ActiveDocument.Activelayer = self.thin
@@ -273,14 +273,14 @@ class DrawBrbStory(QWidget):
                     # 插入标高符号（底标高）
                     self.cad.model.InsertBlock(APoint(1000 + space + span + ec_r + wc_r / 2, ele_bottom),
                                                ele_mark_bottom, 1, 1, 1, 0)
-                    p100_ = APoint(100 + space, ele_low - db_low - 1500)
-                    p102_ = APoint(100 + space + ec_l + wc_l / 2, ele_low - db_low - 500)
-                    p109_ = APoint(100 + space + ec_l, ele_low - db_low - 500)
-                    p111_ = APoint(100 + space + ec_l - wc_l / 2, ele_low - db_low - 500)
-                    p200_ = APoint(100 + space + span, ele_low - db_low - 1500)
-                    p202_ = APoint(100 + space + ec_r - wc_r / 2 + span, ele_low - db_low - 500)
-                    p209_ = APoint(100 + space + ec_r + span, ele_low - db_low - 500)
-                    p211_ = APoint(100 + space + span + ec_r + wc_r / 2, ele_low - db_low - 500)
+                    p100_ = APoint(100 + space, ele_low - tf_low - db_low - 1500)
+                    p102_ = APoint(100 + space + ec_l + wc_l / 2, ele_low - tf_low - db_low - 500)
+                    p109_ = APoint(100 + space + ec_l, ele_low - tf_low - db_low - 500)
+                    p111_ = APoint(100 + space + ec_l - wc_l / 2, ele_low - tf_low - db_low - 500)
+                    p200_ = APoint(100 + space + span, ele_low - tf_low - db_low - 1500)
+                    p202_ = APoint(100 + space + ec_r - wc_r / 2 + span, ele_low - tf_low - db_low - 500)
+                    p209_ = APoint(100 + space + ec_r + span, ele_low - tf_low - db_low - 500)
+                    p211_ = APoint(100 + space + span + ec_r + wc_r / 2, ele_low - tf_low - db_low - 500)
 
                     self.cad.ActiveDocument.Activelayer = self.beam
                     l01 = self.cad.model.AddLine(p102, p202)
@@ -338,9 +338,9 @@ class DrawBrbStory(QWidget):
                 l20 = self.cad.model.AddLine(p200, p201)
                 self.cad.ActiveDocument.Activelayer = self.column
                 l11 = self.cad.model.AddLine(p111, p112)
-                l12 = self.cad.model.AddLine(p104, p106)
+                l12 = self.cad.model.AddLine(p103, p113)
                 l21 = self.cad.model.AddLine(p211, p212)
-                l22 = self.cad.model.AddLine(p204, p206)
+                l22 = self.cad.model.AddLine(p203, p213)
                 self.cad.ActiveDocument.Activelayer = self.center
                 l13 = self.cad.model.AddLine(p109, p110)
                 l23 = self.cad.model.AddLine(p209, p210)
@@ -361,13 +361,14 @@ class DrawBrbStory(QWidget):
                     l14 = self.cad.model.AddLine(p107, p001)
                     l24 = self.cad.model.AddLine(p207, p001)
                     # 求BRB的角度
-                    θ = math.atan(2*(story_h - db_up/2 + db_low/2)/(span - ec_l + ec_r))
+                    θ = math.atan(2*(story_h - db_up/2 + db_low/2 + tf_low - tf_up)/(span - ec_l + ec_r))
                     # 插入BRB和节点板
                     p114 = APoint(100 + space + ec_l + wc_l/2 + lgh_l - (dj/2 + size_c)*math.sin(θ) +
-                                  gap_c*math.cos(θ), ele_low + lgv_l - (dj/2 + size_c)*math.cos(θ) + gap_c*math.sin(θ))
+                                  gap_c*math.cos(θ), ele_low + lgv_l - (dj/2 + size_c)*math.cos(θ) + gap_c*math.sin(θ)
+                                  - tf_low)
                     p214 = APoint(100 + space + ec_l + (span - ec_l + ec_r)/2 + lgh_c/2 -
                                          (dj/2 + size_c)*math.sin(θ) + gap_c*math.cos(θ),
-                                  ele_up - db_up - lgv_c + (dj/2 + size_c)*math.cos(θ) - gap_c*math.sin(θ))
+                                  ele_up - db_up - lgv_c + (dj/2 + size_c)*math.cos(θ) - gap_c*math.sin(θ) - tf_up)
                     self.cad.ActiveDocument.Activelayer = self.brace
                     brb_l = self.cad.model.InsertBlock(p114, brb_num, 1, 1, 1, θ)
                     brb_r = self.cad.model.InsertBlock(p214, brb_num, 1, 1, 1, -θ)
@@ -381,14 +382,14 @@ class DrawBrbStory(QWidget):
                     l14 = self.cad.model.AddLine(p108, p002)
                     l24 = self.cad.model.AddLine(p208, p002)
                     # 求BRB的角度
-                    θ = math.atan(2*(story_h - db_up/2 + db_low/2)/(span - ec_l + ec_r))
+                    θ = math.atan(2*(story_h - db_up/2 + db_low/2 + tf_low - tf_up)/(span - ec_l + ec_r))
                     # 插入BRB和节点板
                     p114 = APoint(100 + space + ec_l + wc_l/2 + lgh_l - (dj/2 + size_c)*math.sin(θ) +
                                   gap_c*math.cos(θ), ele_up - db_up - lgv_l + (dj/2 + size_c)*math.cos(θ) -
-                                  gap_c*math.sin(θ))
+                                  gap_c*math.sin(θ) - tf_up)
                     p214 = APoint(100 + space + ec_l + (span - ec_l + ec_r)/2 + lgh_c/2 -
                                          (dj/2 + size_c)*math.sin(θ) + gap_c*math.cos(θ),
-                                  ele_low + lgv_c - (dj/2 + size_c)*math.cos(θ) + gap_c*math.sin(θ))
+                                  ele_low + lgv_c - (dj/2 + size_c)*math.cos(θ) + gap_c*math.sin(θ) - tf_low)
                     self.cad.ActiveDocument.Activelayer = self.brace
                     brb_l = self.cad.model.InsertBlock(p114, brb_num, 1, 1, 1, -θ)
                     brb_r = self.cad.model.InsertBlock(p214, brb_num, 1, 1, 1, θ)
@@ -401,11 +402,11 @@ class DrawBrbStory(QWidget):
                 elif self.config_type == "/型":
                     l14 = self.cad.model.AddLine(p107, p208)
                     # 求BRB的角度
-                    θ = math.atan((story_h - db_up/2 + db_low/2)/(span - ec_l + ec_r))
+                    θ = math.atan((story_h - db_up/2 + db_low/2 + tf_low - tf_up)/(span - ec_l + ec_r))
                     # 插入BRB和节点板
                     p114 = APoint(100 + space + ec_l + wc_l / 2 + lgh_l - (dj / 2 + size_c) * math.sin(θ) +
                                   gap_c * math.cos(θ),
-                                  ele_low + lgv_l - (dj / 2 + size_c) * math.cos(θ) + gap_c * math.sin(θ))
+                                  ele_low + lgv_l - (dj / 2 + size_c) * math.cos(θ) + gap_c * math.sin(θ) - tf_low)
                     self.cad.ActiveDocument.Activelayer = self.brace
                     brb = self.cad.model.InsertBlock(p114, brb_num, 1, 1, 1, θ)
                     self.cad.ActiveDocument.Activelayer = self.gusset
@@ -414,11 +415,11 @@ class DrawBrbStory(QWidget):
                 else:
                     l24 = self.cad.model.AddLine(p108, p207)
                     # 求BRB的角度
-                    θ = math.atan((story_h - db_up/2 + db_low/2)/(span - ec_l + ec_r))
+                    θ = math.atan((story_h - db_up/2 + db_low/2 + tf_low - tf_up)/(span - ec_l + ec_r))
                     # 插入BRB和节点板
                     p114 = APoint(100 + space + ec_l + wc_l/2 + lgh_l - (dj/2 + size_c)*math.sin(θ) +
                                   gap_c*math.cos(θ), ele_up - db_up - lgv_l + (dj/2 + size_c)*math.cos(θ) -
-                                  gap_c*math.sin(θ))
+                                  gap_c*math.sin(θ) - tf_up)
                     self.cad.ActiveDocument.Activelayer = self.brace
                     brb = self.cad.model.InsertBlock(p114, brb_num, 1, 1, 1, -θ)
                     self.cad.ActiveDocument.Activelayer = self.gusset
@@ -566,7 +567,7 @@ class DrawBrbStory(QWidget):
 
             # 写框架标题
 
-            space += span + 5000
+            space += span + 10000
 
             # 全局视图
             self.cad.ActiveDocument.Application.ZoomAll()
@@ -889,6 +890,7 @@ class DrawBrbStory(QWidget):
                 d = int(sheet_content.cell(r + 1, 10).value)
                 h = int(sheet_content.cell(r + 1, 11).value)
                 sh = sheet_content.cell(r + 1, 12).value
+                count = sheet_content.cell(r + 1, 13).value
                 n = int(lem/(b2 + c))
                 p0 = APoint(0, 0)
                 p1 = APoint(0, -t1)
@@ -910,7 +912,7 @@ class DrawBrbStory(QWidget):
 
                 self.cad.ActiveDocument.Activelayer = self.text
                 # 写入CAD表的内容
-                data = [ymjNum, str(lem), str(b1), str(b2), str(b3), str(t1), str(t2), str(t3), str(c), str(h), '1']
+                data = [ymjNum, str(lem), str(b1), str(b2), str(b3), str(t1), str(t2), str(t3), str(c), str(h), count]
                 self.draw_embedTable(row_count, j, data)
                 p00 = APoint(lem + 10, 0)
                 block.AddText(ymjNum, p00, 25)
@@ -958,6 +960,7 @@ class DrawBrbStory(QWidget):
                 b_ = int(sheet_content.cell(r + 1, 9).value)
                 la = int(sheet_content.cell(r + 1, 10).value)*0.6   # 实际锚固深度为直锚的0.6倍
                 sh = sheet_content.cell(r + 1, 11).value
+                count = sheet_content.cell(r + 1, 12).value
                 n = int((lem - 2*c1)/b1) + 1
                 p0 = APoint(0, 0)
                 p1 = APoint(0, -t)
@@ -1098,7 +1101,7 @@ class DrawBrbStory(QWidget):
         unitList = ['', '（mm）', '（mm）', '（mm）', '（mm）', '（mm）', '（mm）', '（mm）', '（mm）', '', '']
         if i == 0:
             insertPoint = APoint(-70000, y + h * (n - 1) + h * 2 + 300)
-            self.cad.model.AddText("节点板信息表：", insertPoint, 300)
+            self.cad.model.AddText("节点板参数表：", insertPoint, 300)
             p00 = APoint(-70000, y)  # 表格左下角顶点坐标
             p10 = APoint(-70000 + 11 * s, y)
             p01 = APoint(-70000, y + h * (n - 1) + h * 2)
